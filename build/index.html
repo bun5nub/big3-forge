@@ -294,6 +294,12 @@ main{padding:8px 12px;}
     <label class="infield"><span>目標 <i class="u">kg</i></span>
       <input class="numin tgt" id="tgtin" type="number" inputmode="decimal" step="1.25" onchange="setCfg('tgt',this.value)"></label>
   </div>
+  <div class="inrow" style="margin-top:8px">
+    <label class="infield"><span>ナローの最大 <i class="u">kg</i></span>
+      <input class="numin" id="narrowin" type="number" inputmode="decimal" step="1.25" onchange="setVmax('narrow',this.value)"></label>
+    <label class="infield"><span>足上げの最大 <i class="u">kg</i></span>
+      <input class="numin" id="feetupin" type="number" inputmode="decimal" step="1.25" onchange="setVmax('feetup',this.value)"></label>
+  </div>
   <div class="freqrow"><span>週の頻度</span><div class="freqseg" id="freqseg"></div></div>
   <div class="freqrow"><span>重量の刻み</span><div class="freqseg" id="stepseg"></div></div>
   <div class="weakrow" style="display:none">
@@ -342,7 +348,7 @@ main{padding:8px 12px;}
 
 <script>
 /* ===== データ（iOS版 Program.swift / Explain.swift から自動変換。手で編集しない） ===== */
-const DATA={"RPE_ROWS":[[10.0,[1.0,0.955,0.922,0.892,0.863,0.837,0.811,0.786,0.762,0.739]],[9.5,[0.978,0.939,0.907,0.878,0.85,0.824,0.799,0.774,0.751,0.723]],[9.0,[0.955,0.922,0.892,0.863,0.837,0.811,0.786,0.762,0.739,0.707]],[8.5,[0.939,0.907,0.878,0.85,0.824,0.799,0.774,0.751,0.723,0.694]],[8.0,[0.922,0.892,0.863,0.837,0.811,0.786,0.762,0.739,0.707,0.68]],[7.5,[0.907,0.878,0.85,0.824,0.799,0.774,0.751,0.723,0.694,0.667]],[7.0,[0.892,0.863,0.837,0.811,0.786,0.762,0.739,0.707,0.68,0.653]],[6.5,[0.878,0.85,0.824,0.799,0.774,0.751,0.723,0.694,0.667,0.64]],[6.0,[0.863,0.837,0.811,0.786,0.762,0.739,0.707,0.68,0.653,0.626]],[5.0,[0.837,0.811,0.786,0.762,0.739,0.707,0.68,0.653,0.626,0.599]]],"PROG":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0],"TPL":[{"lab":"Week 1 ｜ ブロック1 筋肥大","ph":"筋肥大","color":"acc","intro":"本番ベンチを毎回やる構成。週25セットから。本番はRPE7（あと3回残す）、補助とバックオフはあと2回残す強さで。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.707,8,4,"RPE7",1],["narrow",0.68,10,3,"RPE8",1],["comp",0.667,10,2,"RPE7.5",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.786,5,4,"RPE7",1],["spoto",0.786,6,2,"RPE8",1],["feetup",0.68,10,2,"RPE8",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.762,6,3,"RPE7",1],["pin",0.811,5,2,"RPE8",1],["narrow",0.68,10,3,"RPE8",1]]}]},{"lab":"Week 2 ｜ 筋肥大（+3セット）","ph":"筋肥大","color":"acc","intro":"重量ではなくセット数で漸進（週28セット）。本番RPE7.5、補助はあと1〜2回。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.723,8,4,"RPE7.5",1],["narrow",0.694,10,3,"RPE8.5",1],["comp",0.68,10,3,"RPE8",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.799,5,5,"RPE7.5",1],["spoto",0.799,6,2,"RPE8.5",1],["feetup",0.694,10,3,"RPE8.5",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.774,6,3,"RPE7.5",1],["pin",0.824,5,2,"RPE8.5",1],["narrow",0.694,10,3,"RPE8.5",1]]}]},{"lab":"Week 3 ｜ 筋肥大（最大量）","ph":"筋肥大","color":"acc","intro":"このブロック最大の週31セット。疲れて当然。翌週の軽い週で回収する前提。本番RPE8、補助はあと1回。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.739,8,5,"RPE8",1],["narrow",0.707,10,3,"RPE9",1],["comp",0.694,10,3,"RPE8.5",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.811,5,5,"RPE8",1],["spoto",0.811,6,3,"RPE9",1],["feetup",0.707,10,3,"RPE9",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.786,6,3,"RPE8",1],["pin",0.837,5,3,"RPE9",1],["narrow",0.707,10,3,"RPE9",1]]}]},{"lab":"Week 4 ｜ ★軽い週★","ph":"軽い週","color":"del","intro":"量を約1/3に。余裕を残して終える。ここで追い込むと次のブロックが伸びません。","days":[{"n":"Day1","dt":"deload","lifts":[["comp",0.739,5,3,"RPE5",1],["narrow",0.653,8,2,"RPE5",1]]},{"n":"Day2","dt":"deload","lifts":[["comp",0.739,5,2,"RPE5",1]]},{"n":"Day3","dt":"deload","lifts":[["comp",0.786,3,2,"RPE5",1],["feetup",0.653,8,2,"RPE5",1]]}]},{"lab":"Week 5 ｜ ブロック2 筋力×量","ph":"筋力×量","color":"int","intro":"回数を1〜2回減らして重量帯を上げる。週25セット。本番RPE7.5。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.774,6,4,"RPE7.5",1],["narrow",0.751,8,3,"RPE8.5",1],["comp",0.739,8,2,"RPE8",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.824,4,4,"RPE7.5",1],["spoto",0.824,5,2,"RPE8.5",1],["feetup",0.751,8,2,"RPE8.5",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.799,5,3,"RPE7.5",1],["pin",0.85,4,2,"RPE8.5",1],["narrow",0.751,8,3,"RPE8.5",1]]}]},{"lab":"Week 6 ｜ 筋力×量（+3セット）","ph":"筋力×量","color":"int","intro":"週28セット。本番RPE8。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.786,6,4,"RPE8",1],["narrow",0.762,8,3,"RPE9",1],["comp",0.751,8,3,"RPE8.5",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.837,4,5,"RPE8",1],["spoto",0.837,5,2,"RPE9",1],["feetup",0.762,8,3,"RPE9",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.811,5,3,"RPE8",1],["pin",0.863,4,2,"RPE9",1],["narrow",0.762,8,3,"RPE9",1]]}]},{"lab":"Week 7 ｜ 筋力×量（最大量）","ph":"筋力×量","color":"int","intro":"週31セット。本番RPE8.5。翌週は軽い週。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.799,6,5,"RPE8.5",1],["narrow",0.762,8,3,"RPE9",1],["comp",0.762,8,3,"RPE9",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.85,4,5,"RPE8.5",1],["spoto",0.837,5,3,"RPE9",1],["feetup",0.762,8,3,"RPE9",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.824,5,3,"RPE8.5",1],["pin",0.863,4,3,"RPE9",1],["narrow",0.762,8,3,"RPE9",1]]}]},{"lab":"Week 8 ｜ ★軽い週★","ph":"軽い週","color":"del","intro":"量を約1/3に。最後のブロックに向けて疲労を抜く。","days":[{"n":"Day1","dt":"deload","lifts":[["comp",0.762,4,3,"RPE5",1],["narrow",0.707,6,2,"RPE5",1]]},{"n":"Day2","dt":"deload","lifts":[["comp",0.762,4,2,"RPE5",1]]},{"n":"Day3","dt":"deload","lifts":[["comp",0.786,3,2,"RPE5",1],["feetup",0.707,6,2,"RPE5",1]]}]},{"lab":"Week 9 ｜ ブロック3 筋力","ph":"筋力","color":"peak","intro":"低回数で重量帯へ。週25セット。本番RPE8。シングル（1回）はやりません。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.811,5,4,"RPE8",1],["narrow",0.811,6,3,"RPE9",1],["comp",0.774,7,2,"RPE8.5",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.863,3,4,"RPE8",1],["spoto",0.863,4,2,"RPE9",1],["feetup",0.811,6,2,"RPE9",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.837,4,3,"RPE8",1],["pin",0.892,3,2,"RPE9",1],["narrow",0.811,6,3,"RPE9",1]]}]},{"lab":"Week 10 ｜ 筋力（最大量）","ph":"筋力","color":"peak","intro":"週28セット。本番RPE8.5。このブロックの山。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.824,5,4,"RPE8.5",1],["narrow",0.811,6,3,"RPE9",1],["comp",0.786,7,3,"RPE9",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.878,3,5,"RPE8.5",1],["spoto",0.863,4,2,"RPE9",1],["feetup",0.811,6,3,"RPE9",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.85,4,3,"RPE8.5",1],["pin",0.892,3,2,"RPE9",1],["narrow",0.811,6,3,"RPE9",1]]}]},{"lab":"Week 11 ｜ テスト前（量を半分）","ph":"テスト前","color":"peak","intro":"量を半分にして疲労を抜く。全種目RPE7.5。翌週の5回テストに備える。","days":[{"n":"Day1","dt":"taper","lifts":[["comp",0.799,5,2,"RPE7.5",1],["narrow",0.774,6,2,"RPE7.5",1]]},{"n":"Day2","dt":"taper","lifts":[["comp",0.85,3,2,"RPE7.5",1],["spoto",0.824,4,2,"RPE7.5",1]]},{"n":"Day3","dt":"taper","lifts":[["comp",0.824,4,2,"RPE7.5",1],["pin",0.85,3,2,"RPE7.5",1],["narrow",0.774,6,2,"RPE7.5",1]]}]},{"lab":"Week 12 ｜ ★5回テスト（判定）★","ph":"判定","color":"test","intro":"判定セットが5回挙がれば合格 → 次は4週間のピーキングで目標へ。挙がらなければ構築期をもう1周（「現在の最大」を推定1RMに更新して再開）。セット間4〜5分。","days":[{"n":"Test","dt":"test","lifts":[["warmup",0.5,5,1,"",3,"W-up①"],["warmup",0.65,3,1,"",3,"W-up②"],["warmup",0.75,2,1,"",3,"W-up③"],["comp",0.8,5,1,"RPE8",1,"確認セット"],["judge",0.863,5,1,"RPE10",1]]}]}],"LIFTMETA":{"bench":{"jp":"ベンチプレス","short":"BENCH","cur":115,"tgt":120,"freq":3,"names":{"comp":"ベンチ(コンペ)","narrow":"ナロー(クローズグリップ)","spoto":"スポトプレス","feetup":"足上げベンチ","pin":"ピンプレス(胸高・デッドストップ)","overload":"オーバーロード(高ピン/ボードプレス)","dynamic":"ダイナミックベンチ","warmup":"ウォームアップ","rest":"完全休養","judge":"5回テスト（判定）"},"acc":{"vol":"本番でフォームを固める。ナローとバックオフは、あと1〜2回残す強さで。","heavy":"本番は重めの低回数（セット間3分）。スポトは胸の数cm上で1秒止める。足上げは脚を使わず上半身だけで押す。","mid":"本番は中重量。ピンは毎回胸の高さで完全に止めてから押す。ナローは肘を締めて三頭で押し切る。","deload":"動きの確認のみ。余裕を残して終える。","taper":"量を半分に。速く挙がる重さで終え、疲れを残さない。","test":"アップ → 確認セット → 判定セット。セーフティ必須。5回目が止まりそうなら無理に押さず終了し「挙がらなかった」を記録。"},"adj":{"comp":1.0,"narrow":0.88,"spoto":0.92,"feetup":0.93,"pin":0.94,"overload":1.0,"dynamic":1.0,"warmup":1.0,"rest":1.0,"judge":1.0}}},"WEAK_REMAP":{},"EXPLAIN":{"bench":{"base":{"t":"基本フォーム & 安全","diff":"全種目に共通。まずここを押さえる。","how":["ベンチに寝て、目線がバーの真下にくる位置に","肩甲骨を寄せて下げる(胸を張る)。軽くアーチを作る","足は床をしっかり踏む(かかとを引く)","グリップは肩幅よりやや広め。親指は必ず握り込む(サムレス厳禁)","息を吸って腹圧 → みぞおち〜乳頭の間へコントロールして下ろす → 脚で床を押しながら肩の上へ押し切る"],"aim":"全バリエーションの土台になるフォーム。","warn":"ラックのセーフティを必ず『胸の高さの少し下』にセット。潰れてもバーが止まります。"},"comp":{"t":"ベンチ(コンペ)","diff":"基本フォームそのまま。毎回まったく同じ動きで反復する。","how":["みぞおち〜乳頭の間に下ろし、胸に軽く触れる","止めずに(または一定リズムで)肩の上へ押し切る","毎回同じフォーム・同じ軌道を意識する"],"aim":"本番フォームの固め・再現性。","warn":"フォームを毎回ブレさせないことが最優先。"},"narrow":{"t":"ナロー(クローズグリップ)","diff":"手幅を狭め、肘を締めて腕(三頭筋)で押す。","how":["手幅を肩幅くらいに(狭めすぎ厳禁)","肘を体側に近づけて、みぞおち寄りに下ろす","胸より腕の裏(三頭筋)で押す感覚で挙げる"],"aim":"三頭筋・ロックアウト(押し切り)の強化。","warn":"狭くしすぎると手首を痛める。肩肘が痛ければ少し広げる。"},"spoto":{"t":"スポトプレス","diff":"胸に着けず、胸の手前で止める。","how":["胸の2〜3cm手前まで下ろす","そこで1秒静止(バーは胸に触れない)","静止位置から押し上げる"],"aim":"一番詰まる局面そのものを鍛える。","warn":"止める高さを毎回一定に。"},"feetup":{"t":"足上げベンチ","diff":"足を床から離し、上半身だけで挙げる。","how":["足をベンチに乗せる、または膝を曲げて宙に上げる","アーチ・脚の反動を使わず、大胸筋と体幹で挙げる","バランスを保ちながらゆっくり動作"],"aim":"脚に頼らない純粋な上半身の力。","warn":"バランスを崩しやすい→重量控えめ・セーフティ必須。"},"pin":{"t":"ピンプレス(胸高・デッドストップ) ★最重要","diff":"ピンに置いた静止状態から、ゼロ初速で押す。","how":["ラックのピンを『胸に着く高さ』にセット","バーをピンに完全に置き、一瞬力を抜く","止まった状態から一気に押し上げる"],"aim":"ボトムの絶対筋力。最強の武器。","warn":"毎回しっかり降ろし切り、脱力してから押す。反動を使わない。"},"overload":{"t":"オーバーロード(高ピン/ボードプレス)","diff":"可動域を上半分だけに狭め、目標を超える重量を持つ。","how":["ピンを『胸から10〜15cm上』にセット(またはボードを胸に乗せる)","目標重量を超える重さをラックから受け、上半分だけ押し切る","1レップごとにピンへ置き、完全に静止させる"],"aim":"目標重量そのものを体に通しておく。本番でバーが『未知の重さ』にならないようにする神経系の準備。","warn":"セーフティ必須・補助者推奨。可動域を欲張って下げない。潰れる種目ではないので余裕を残して終える。"},"dynamic":{"t":"ダイナミックベンチ(スピード)","diff":"軽い重量を、押すときだけ全力で速く。","how":["軽い重量(50〜65%)を使う","下ろしは普通の速さで","押す瞬間だけ爆発的に・できる限り速く挙げる"],"aim":"胸からの初速(力の立ち上がり)を上げる。","warn":"重さでなく速度が目的。セット間はしっかり休む。"},"judge":{"t":"5回テスト（判定）","diff":"目標1RMに相当する重さで5回。挙がれば、目標に届く土台ができた証拠です。","how":["アップ（W-up①〜③）で体を温める","確認セット5回で、バーの速さと調子を確認する","4〜5分休んで判定セットを5回。フォームを崩さない範囲で","記録欄で、5回できたら残せた回数を、できなかったら「挙がらなかった」を選ぶ"],"aim":"1RMを試さずに、目標1RMに届く土台があるかを判定します。判定の重さは、目標1RMの5回分（RTS表のRPE10・5回＝約86%）を刻みで切り上げた値です。","warn":"セーフティは胸の少し下に。5回目が明らかに止まりそうなら無理に押さず、そこで終了してください。"}}},"WARMUP_EX":{"t":"ウォームアップ","diff":"本番前の準備セット。","how":["軽い重量から段階的に上げる","フォーム確認と関節を温めるのが目的","疲れない範囲で(追い込まない)"],"aim":"本番の重量に体を慣らす。","warn":"ここで疲労を残さない。"},"REST_EX":{"t":"完全休養","diff":"トレーニングを休む日。","how":["重い練習はしない","軽い有酸素やストレッチはOK"],"aim":"疲労を抜いて回復する(ピーキングの肝)。","warn":"『休む勇気』。ここで追い込むと本番に響く。"}};
+const DATA={"RPE_ROWS":[[10.0,[1.0,0.955,0.922,0.892,0.863,0.837,0.811,0.786,0.762,0.739]],[9.5,[0.978,0.939,0.907,0.878,0.85,0.824,0.799,0.774,0.751,0.723]],[9.0,[0.955,0.922,0.892,0.863,0.837,0.811,0.786,0.762,0.739,0.707]],[8.5,[0.939,0.907,0.878,0.85,0.824,0.799,0.774,0.751,0.723,0.694]],[8.0,[0.922,0.892,0.863,0.837,0.811,0.786,0.762,0.739,0.707,0.68]],[7.5,[0.907,0.878,0.85,0.824,0.799,0.774,0.751,0.723,0.694,0.667]],[7.0,[0.892,0.863,0.837,0.811,0.786,0.762,0.739,0.707,0.68,0.653]],[6.5,[0.878,0.85,0.824,0.799,0.774,0.751,0.723,0.694,0.667,0.64]],[6.0,[0.863,0.837,0.811,0.786,0.762,0.739,0.707,0.68,0.653,0.626]],[5.0,[0.837,0.811,0.786,0.762,0.739,0.707,0.68,0.653,0.626,0.599]]],"PROG":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0],"TPL":[{"lab":"Week 1 ｜ ブロック1 筋肥大","ph":"筋肥大","color":"acc","intro":"本番ベンチを毎回やる構成。週25セットから。本番はRPE7（あと3回残す）、補助とバックオフはあと2回残す強さで。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.707,8,4,"RPE7",1],["narrow",0.68,10,3,"RPE8",1],["comp",0.667,10,2,"RPE7.5",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.811,5,2,"RPE8",1,"本番トップ"],["comp",0.707,8,3,"RPE7",1,"本番バックオフ"],["feetup",0.68,10,3,"RPE8",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.762,6,3,"RPE7",1],["feetup",0.68,10,2,"RPE8",1],["narrow",0.68,10,3,"RPE8",1]]}]},{"lab":"Week 2 ｜ 筋肥大（+3セット）","ph":"筋肥大","color":"acc","intro":"重量ではなくセット数で漸進（週28セット）。本番RPE7.5、補助はあと1〜2回。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.723,8,4,"RPE7.5",1],["narrow",0.694,10,3,"RPE8.5",1],["comp",0.68,10,3,"RPE8",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.824,5,2,"RPE8.5",1,"本番トップ"],["comp",0.723,8,4,"RPE7.5",1,"本番バックオフ"],["feetup",0.694,10,3,"RPE8.5",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.774,6,3,"RPE7.5",1],["feetup",0.694,10,3,"RPE8.5",1],["narrow",0.694,10,3,"RPE8.5",1]]}]},{"lab":"Week 3 ｜ 筋肥大（最大量）","ph":"筋肥大","color":"acc","intro":"このブロック最大の週31セット。疲れて当然。翌週の軽い週で回収する前提。本番RPE8、補助はあと1回。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.739,8,5,"RPE8",1],["narrow",0.707,10,3,"RPE9",1],["comp",0.694,10,3,"RPE8.5",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.837,5,3,"RPE9",1,"本番トップ"],["comp",0.739,8,4,"RPE8",1,"本番バックオフ"],["feetup",0.707,10,3,"RPE9",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.786,6,4,"RPE8",1],["feetup",0.707,10,3,"RPE9",1],["narrow",0.707,10,3,"RPE9",1]]}]},{"lab":"Week 4 ｜ ★軽い週★","ph":"軽い週","color":"del","intro":"量を約1/3に。余裕を残して終える。ここで追い込むと次のブロックが伸びません。","days":[{"n":"Day1","dt":"deload","lifts":[["comp",0.739,5,3,"RPE5",1],["narrow",0.653,8,2,"RPE5",1]]},{"n":"Day2","dt":"deload","lifts":[["comp",0.739,5,2,"RPE5",1]]},{"n":"Day3","dt":"deload","lifts":[["comp",0.786,3,2,"RPE5",1],["feetup",0.653,8,2,"RPE5",1]]}]},{"lab":"Week 5 ｜ ブロック2 筋力×量","ph":"筋力×量","color":"int","intro":"回数を1〜2回減らして重量帯を上げる。週25セット。本番RPE7.5。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.774,6,4,"RPE7.5",1],["narrow",0.751,8,3,"RPE8.5",1],["comp",0.739,8,2,"RPE8",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.85,4,2,"RPE8.5",1,"本番トップ"],["comp",0.774,6,3,"RPE7.5",1,"本番バックオフ"],["feetup",0.751,8,3,"RPE8.5",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.799,5,3,"RPE7.5",1],["feetup",0.751,8,2,"RPE8.5",1],["narrow",0.751,8,3,"RPE8.5",1]]}]},{"lab":"Week 6 ｜ 筋力×量（+3セット）","ph":"筋力×量","color":"int","intro":"週28セット。本番RPE8。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.786,6,4,"RPE8",1],["narrow",0.762,8,3,"RPE9",1],["comp",0.751,8,3,"RPE8.5",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.863,4,2,"RPE9",1,"本番トップ"],["comp",0.786,6,4,"RPE8",1,"本番バックオフ"],["feetup",0.762,8,3,"RPE9",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.811,5,3,"RPE8",1],["feetup",0.762,8,3,"RPE9",1],["narrow",0.762,8,3,"RPE9",1]]}]},{"lab":"Week 7 ｜ 筋力×量（最大量）","ph":"筋力×量","color":"int","intro":"週31セット。本番RPE8.5。翌週は軽い週。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.799,6,5,"RPE8.5",1],["narrow",0.762,8,3,"RPE9",1],["comp",0.762,8,3,"RPE9",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.863,4,3,"RPE9",1,"本番トップ"],["comp",0.799,6,4,"RPE8.5",1,"本番バックオフ"],["feetup",0.762,8,3,"RPE9",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.824,5,4,"RPE8.5",1],["feetup",0.762,8,3,"RPE9",1],["narrow",0.762,8,3,"RPE9",1]]}]},{"lab":"Week 8 ｜ ★軽い週★","ph":"軽い週","color":"del","intro":"量を約1/3に。最後のブロックに向けて疲労を抜く。","days":[{"n":"Day1","dt":"deload","lifts":[["comp",0.762,4,3,"RPE5",1],["narrow",0.707,6,2,"RPE5",1]]},{"n":"Day2","dt":"deload","lifts":[["comp",0.762,4,2,"RPE5",1]]},{"n":"Day3","dt":"deload","lifts":[["comp",0.786,3,2,"RPE5",1],["feetup",0.707,6,2,"RPE5",1]]}]},{"lab":"Week 9 ｜ ブロック3 筋力","ph":"筋力","color":"peak","intro":"低回数で重量帯へ。週25セット。本番RPE8。シングル（1回）はやりません。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.811,5,4,"RPE8",1],["narrow",0.811,6,3,"RPE9",1],["comp",0.774,7,2,"RPE8.5",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.892,3,2,"RPE9",1,"本番トップ"],["comp",0.811,5,3,"RPE8",1,"本番バックオフ"],["feetup",0.811,6,3,"RPE9",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.837,4,3,"RPE8",1],["feetup",0.811,6,2,"RPE9",1],["narrow",0.811,6,3,"RPE9",1]]}]},{"lab":"Week 10 ｜ 筋力（最大量）","ph":"筋力","color":"peak","intro":"週28セット。本番RPE8.5。このブロックの山。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.824,5,4,"RPE8.5",1],["narrow",0.811,6,3,"RPE9",1],["comp",0.786,7,3,"RPE9",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.892,3,2,"RPE9",1,"本番トップ"],["comp",0.824,5,4,"RPE8.5",1,"本番バックオフ"],["feetup",0.811,6,3,"RPE9",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.85,4,3,"RPE8.5",1],["feetup",0.811,6,3,"RPE9",1],["narrow",0.811,6,3,"RPE9",1]]}]},{"lab":"Week 11 ｜ テスト前（量を半分）","ph":"テスト前","color":"peak","intro":"量を半分にして疲労を抜く。全種目RPE7.5。翌週の5回テストに備える。","days":[{"n":"Day1","dt":"taper","lifts":[["comp",0.799,5,2,"RPE7.5",1],["narrow",0.774,6,2,"RPE7.5",1]]},{"n":"Day2","dt":"taper","lifts":[["comp",0.85,3,2,"RPE7.5",1],["feetup",0.774,6,2,"RPE7.5",1]]},{"n":"Day3","dt":"taper","lifts":[["comp",0.824,4,2,"RPE7.5",1],["narrow",0.774,6,2,"RPE7.5",1]]}]},{"lab":"Week 12 ｜ ★5回テスト（判定）★","ph":"判定","color":"test","intro":"判定セットが5回挙がれば合格 → 次は4週間のピーキングで目標へ。挙がらなければ構築期をもう1周（「現在の最大」を推定1RMに更新して再開）。セット間4〜5分。","days":[{"n":"Test","dt":"test","lifts":[["warmup",0.5,5,1,"",3,"W-up①"],["warmup",0.65,3,1,"",3,"W-up②"],["warmup",0.75,2,1,"",3,"W-up③"],["comp",0.8,5,1,"RPE8",1,"確認セット"],["judge",0.863,5,1,"RPE10",1]]}]}],"LIFTMETA":{"bench":{"jp":"ベンチプレス","short":"BENCH","cur":115,"tgt":120,"freq":3,"names":{"comp":"ベンチ(コンペ)","narrow":"ナロー(クローズグリップ)","spoto":"スポトプレス","feetup":"足上げベンチ","pin":"ピンプレス(胸高・デッドストップ)","overload":"オーバーロード(高ピン/ボードプレス)","dynamic":"ダイナミックベンチ","warmup":"ウォームアップ","rest":"完全休養","judge":"5回テスト（判定）"},"acc":{"vol":"本番でフォームを固める。ナローとバックオフは、あと1〜2回残す強さで。","heavy":"本番トップは重め（あと1回）・セット間3分。少し軽くしてバックオフ。足上げは脚を使わず上半身だけで押す。","mid":"本番は中重量。足上げは脚を使わず上半身だけで押す。ナローは肘を締めて三頭で押し切る。","deload":"動きの確認のみ。余裕を残して終える。","taper":"量を半分に。速く挙がる重さで終え、疲れを残さない。","test":"アップ → 確認セット → 判定セット。セーフティ必須。5回目が止まりそうなら無理に押さず終了し「挙がらなかった」を記録。"},"adj":{"comp":1.0,"narrow":0.88,"spoto":0.92,"feetup":0.93,"pin":0.94,"overload":1.0,"dynamic":1.0,"warmup":1.0,"rest":1.0,"judge":1.0}}},"WEAK_REMAP":{},"EXPLAIN":{"bench":{"base":{"t":"基本フォーム & 安全","diff":"全種目に共通。まずここを押さえる。","how":["ベンチに寝て、目線がバーの真下にくる位置に","肩甲骨を寄せて下げる(胸を張る)。軽くアーチを作る","足は床をしっかり踏む(かかとを引く)","グリップは肩幅よりやや広め。親指は必ず握り込む(サムレス厳禁)","息を吸って腹圧 → みぞおち〜乳頭の間へコントロールして下ろす → 脚で床を押しながら肩の上へ押し切る"],"aim":"全バリエーションの土台になるフォーム。","warn":"ラックのセーフティを必ず『胸の高さの少し下』にセット。潰れてもバーが止まります。"},"comp":{"t":"ベンチ(コンペ)","diff":"基本フォームそのまま。毎回まったく同じ動きで反復する。","how":["みぞおち〜乳頭の間に下ろし、胸に軽く触れる","止めずに(または一定リズムで)肩の上へ押し切る","毎回同じフォーム・同じ軌道を意識する"],"aim":"本番フォームの固め・再現性。","warn":"フォームを毎回ブレさせないことが最優先。"},"narrow":{"t":"ナロー(クローズグリップ)","diff":"手幅を狭め、肘を締めて腕(三頭筋)で押す。","how":["手幅を肩幅くらいに(狭めすぎ厳禁)","肘を体側に近づけて、みぞおち寄りに下ろす","胸より腕の裏(三頭筋)で押す感覚で挙げる"],"aim":"三頭筋・ロックアウト(押し切り)の強化。","warn":"狭くしすぎると手首を痛める。肩肘が痛ければ少し広げる。"},"spoto":{"t":"スポトプレス","diff":"胸に着けず、胸の手前で止める。","how":["胸の2〜3cm手前まで下ろす","そこで1秒静止(バーは胸に触れない)","静止位置から押し上げる"],"aim":"一番詰まる局面そのものを鍛える。","warn":"止める高さを毎回一定に。"},"feetup":{"t":"足上げベンチ","diff":"足を床から離し、上半身だけで挙げる。","how":["足をベンチに乗せる、または膝を曲げて宙に上げる","アーチ・脚の反動を使わず、大胸筋と体幹で挙げる","バランスを保ちながらゆっくり動作"],"aim":"脚に頼らない純粋な上半身の力。","warn":"バランスを崩しやすい→重量控えめ・セーフティ必須。"},"pin":{"t":"ピンプレス(胸高・デッドストップ) ★最重要","diff":"ピンに置いた静止状態から、ゼロ初速で押す。","how":["ラックのピンを『胸に着く高さ』にセット","バーをピンに完全に置き、一瞬力を抜く","止まった状態から一気に押し上げる"],"aim":"ボトムの絶対筋力。最強の武器。","warn":"毎回しっかり降ろし切り、脱力してから押す。反動を使わない。"},"overload":{"t":"オーバーロード(高ピン/ボードプレス)","diff":"可動域を上半分だけに狭め、目標を超える重量を持つ。","how":["ピンを『胸から10〜15cm上』にセット(またはボードを胸に乗せる)","目標重量を超える重さをラックから受け、上半分だけ押し切る","1レップごとにピンへ置き、完全に静止させる"],"aim":"目標重量そのものを体に通しておく。本番でバーが『未知の重さ』にならないようにする神経系の準備。","warn":"セーフティ必須・補助者推奨。可動域を欲張って下げない。潰れる種目ではないので余裕を残して終える。"},"dynamic":{"t":"ダイナミックベンチ(スピード)","diff":"軽い重量を、押すときだけ全力で速く。","how":["軽い重量(50〜65%)を使う","下ろしは普通の速さで","押す瞬間だけ爆発的に・できる限り速く挙げる"],"aim":"胸からの初速(力の立ち上がり)を上げる。","warn":"重さでなく速度が目的。セット間はしっかり休む。"},"judge":{"t":"5回テスト（判定）","diff":"目標1RMに相当する重さで5回。挙がれば、目標に届く土台ができた証拠です。","how":["アップ（W-up①〜③）で体を温める","確認セット5回で、バーの速さと調子を確認する","4〜5分休んで判定セットを5回。フォームを崩さない範囲で","記録欄で、5回できたら残せた回数を、できなかったら「挙がらなかった」を選ぶ"],"aim":"1RMを試さずに、目標1RMに届く土台があるかを判定します。判定の重さは、目標1RMの5回分（RTS表のRPE10・5回＝約86%）を刻みで切り上げた値です。","warn":"セーフティは胸の少し下に。5回目が明らかに止まりそうなら無理に押さず、そこで終了してください。"}}},"WARMUP_EX":{"t":"ウォームアップ","diff":"本番前の準備セット。","how":["軽い重量から段階的に上げる","フォーム確認と関節を温めるのが目的","疲れない範囲で(追い込まない)"],"aim":"本番の重量に体を慣らす。","warn":"ここで疲労を残さない。"},"REST_EX":{"t":"完全休養","diff":"トレーニングを休む日。","how":["重い練習はしない","軽い有酸素やストレッチはOK"],"aim":"疲労を抜いて回復する(ピーキングの肝)。","warn":"『休む勇気』。ここで追い込むと本番に響く。"}};
 /* =====================================================================
    BIG3 FORGE Web版（v2）
    - プログラム表・種目名・解説（上の DATA）は iOS版 Program.swift / Explain.swift から自動変換。
@@ -417,29 +423,37 @@ function weakOf(st,lift){const w=st.cfg[lift].weak;return WEAKS.includes(w)?w:'b
 // 実測 → 週ごとの補正係数
 //  ・週wiの係数は「wiより前の週の記録」だけで決まる（その週の途中で記録しても同じ週の重量は変わらない）
 //  ・各記録には実際に挙げた重量にかかっていた係数を掛け戻して「実力 ÷ 計画」に換算する
+// 種目ごと（本番・ナロー・足上げ）に別々の補正係数を持つ。専門家シートの「各種目の最新e1RMから次の重量を決める」考え方
+const AR_GROUPS=['comp','narrow','feetup'];
+function arGroup(role){return role==='narrow'||role==='feetup'?role:'comp';}
 function autoRegulate(lift,weak,actuals,stamp){
-  const weekFactors=[],ratios=[],entries=[]; let last=-1;
+  const weekFactors=[],ratios={comp:[],narrow:[],feetup:[]},entries=[]; let last=-1;
   TPL.forEach((wk,wi)=>{
-    const f=factorFrom(ratios); weekFactors.push(f);
+    const F={}; AR_GROUPS.forEach(g=>{F[g]=factorFrom(ratios[g]);}); weekFactors.push(F);
     wk.days.forEach((d,di)=>d.lifts.forEach((l0,li)=>{
-      const l=tunedItem(l0,lift,weak);
+      const l=tunedItem(l0,lift,weak); if(l[0]==='judge')return;
       const raw=actuals[`${lift}_${wi}_${di}_${li}`]; if(raw===undefined)return;
       const sel=parseInt(raw,10); if(isNaN(sel))return;
       const r=impliedRatio(l,sel); if(r===null)return;
-      const before=factorFrom(ratios); ratios.push(r*f); const after=factorFrom(ratios);
+      const g=arGroup(l[0]),R=ratios[g];
+      const before=factorFrom(R); R.push(r*F[g]); const after=factorFrom(R);
       last=Math.max(last,wi);
       entries.push({lift,week:wi,day:di,exercise:l[0],feel:sel,targetRpe:rpeValue(l[4]),
         factorBefore:before,factorAfter:after,createdAt:stamp||''});
     }));
   });
-  return {weekFactors,final:factorFrom(ratios),lastLog:last,entries};
+  const finals={}; AR_GROUPS.forEach(g=>{finals[g]=factorFrom(ratios[g]);});
+  return {weekFactors,final:finals.comp,finals,lastLog:last,entries};
 }
 // 判定セットは補正を掛けず、目標1RMの5回分（RPE10・5回）を刻みで切り上げた絶対値
 function judgeWeight(c,step){return Math.ceil(c.tgt*rpePct(5,10)/step-1e-9)*step;}
 function prescribedWeight(c,lift,wi,pct,role,factor,step){
   if(role==='judge')return judgeWeight(c,step);
-  const ref=c.cur+(c.tgt-c.cur)*PROG[wi];
-  return roundStep(ref*pct*roleAdj(lift,role)*factor,step);
+  // ナロー・足上げは各種目の最大から計算（専門家シートと同じ）。本番は「現在の最大」から
+  const f=typeof factor==='object'?factor[arGroup(role)]:factor;
+  const own=c.vmax&&c.vmax[role];
+  const ref=own?own:c.cur+(c.tgt-c.cur)*PROG[wi];
+  return roundStep(ref*pct*(own?1:roleAdj(lift,role))*f,step);
 }
 
 /* ===== State ===== */
@@ -447,7 +461,7 @@ function prescribedWeight(c,lift,wi,pct,role,factor,step){
 const KEY="big3_build_v1";   // ピーキング版(big3_v2)とは別に保存
 const MINW=20, MAXW=500;
 const ID_RE=/^(bench|squat|deadlift)_\d{1,2}_\d_\d{1,2}$/, DAY_RE=/^(bench|squat|deadlift)_\d{1,2}_\d$/, DATE_RE=/^\d{4}-\d{2}-\d{2}$/;
-function defCfg(k){return {cur:LIFTMETA[k].cur,tgt:LIFTMETA[k].tgt,freq:LIFTMETA[k].freq,tmFactor:1,lastLog:-1};}
+function defCfg(k){return {cur:LIFTMETA[k].cur,tgt:LIFTMETA[k].tgt,freq:LIFTMETA[k].freq,tmFactor:1,lastLog:-1,vmax:{narrow:110,feetup:110}};}
 function freshState(){const s={version:2,program:"build1",mode:"focus",lift:"bench",cfg:{},dates:{},checks:{},actuals:{},adjustments:[],open:0};
   LIFTS.forEach(k=>{s.cfg[k]=defCfg(k);});return s;}
 function clampN(v,min,max,def){const n=typeof v==='number'?v:parseFloat(v);return (isNaN(n)||n<min||n>max)?def:n;}
@@ -471,6 +485,7 @@ function sanitize(raw){
     d.freq=[1,2,3].includes(c.freq)?c.freq:d.freq;
     d.tmFactor=clampN(c.tmFactor,0.93,1.07,1);
     d.lastLog=Number.isInteger(c.lastLog)?c.lastLog:-1;
+    if(isObj(c.vmax))['narrow','feetup'].forEach(r=>{d.vmax[r]=clampN(c.vmax[r],MINW,MAXW,d.vmax[r]);});
     if(WEAKS.includes(c.weak)&&c.weak!=='balanced')d.weak=c.weak;});
   return s;
 }
@@ -518,16 +533,16 @@ function feasibility(){
   return {level,text:`+${fmt(gain)}kg（+${pct.toFixed(1)}%）／判定ライン ${fmt(jw)}kg×5回\n${msg}計画の重量は上げず、記録に応じて自動で上げます。`};
 }
 // 直近の実測（目標RPE7以上の本セット）から推定1RMを逆算。種目差は adj でコンペ換算に戻す
-function bestE1RM(wfIn){
+function bestE1RM(wfIn,group){group=group||"comp";
   const wf=wfIn||weekFactors(),w=weakness(),c=cfg(),m=LIFTMETA[S.lift]; let latest=null;
   TPL.forEach((wk,wi)=>wk.days.forEach((d,di)=>d.lifts.forEach((l0,li)=>{
-    const l=tunedItem(l0,S.lift,w); if(l[5]!==1)return;
+    const l=tunedItem(l0,S.lift,w); if(l[5]!==1||arGroup(l[0])!==group)return;
     const tR=rpeValue(l[4]); if(isNaN(tR)||tR<LEARN_MIN_RPE)return;
     const raw=S.actuals[`${S.lift}_${wi}_${di}_${li}`]; if(raw===undefined)return;
     const sel=parseInt(raw,10), felt=FELT[sel]; if(felt===undefined&&sel!==FAIL)return;
     const wt=prescribedWeight(c,S.lift,wi,l[1],l[0],wf[wi],weightStep());
     const e=sel===FAIL?wt/failPct(l[2]):e1RM(wt,l[2],felt); if(e===null)return;
-    const adj=roleAdj(S.lift,l[0]); if(!(adj>0))return;
+    const adj=group==="comp"?roleAdj(S.lift,l[0]):1; if(!(adj>0))return;
     const pos=wi*1000+di*100+li;
     if(!latest||pos>latest.pos){const nm=l[6]||m.names[l[0]]||l[0];
       latest={pos,value:e/adj,from:`W${wi+1} ${nm} ${fmt(wt)}kg×${l[2]}${sel===FAIL?'（失敗）':''}`,wi,reps:l[2]};}
@@ -573,7 +588,7 @@ function openInfo(role){const e=getExplain(role);if(!e)return;
  sheetShow(h);}
 function openIndex(){
  const order=[['base','まずこれ。共通の構え・セーフティ'],['comp','毎回やる主種目'],['narrow','三頭と胸の量（Day1・Day3）'],
-  ['spoto','胸の少し上で止める（Day2）'],['feetup','脚を使わず上半身で押す（Day2）'],['pin','胸で止めてから押す（Day3）'],
+  ['feetup','脚を使わず上半身で押す（Day2・Day3）'],
   ['judge','W12の判定'],['warmup','テスト前の準備']];
  let h=`<h3>種目の説明 ｜ ${LIFTMETA[S.lift].jp}</h3><div class="diff">見たい種目をタップ。各週の種目名の「ⓘやり方」からも開けます。</div>`;
  h+=order.map(([k,d])=>{const e=getExplain(k);return e?`<button class="idxbtn" onclick="openInfo('${k}')">${e.t}<small>${d}</small></button>`:'';}).join('');
@@ -606,6 +621,8 @@ function render(){
   document.getElementById('setuplbl').textContent=m.jp+'｜構築期12週の設定';
   document.getElementById('curin').value=fmt(c.cur);
   document.getElementById('tgtin').value=fmt(c.tgt);
+  document.getElementById('narrowin').value=fmt(c.vmax.narrow);
+  document.getElementById('feetupin').value=fmt(c.vmax.feetup);
   document.getElementById('mode-focus').classList.toggle('on',S.mode==='focus');
   document.getElementById('mode-concurrent').classList.toggle('on',S.mode==='concurrent');
   renderTabs(); renderFreq(); renderStep(); renderWeak(); renderFeasib(); renderEstAR(wf); renderSched(); renderToday(wf);
@@ -684,6 +701,8 @@ function judgeId(){let id=null;TPL.forEach((wk,wi)=>wk.days.forEach((d,di)=>d.li
 function renderEstAR(wf){
   const c=cfg(),st=weightStep(),jw=judgeWeight(c,st),est=bestE1RM(wf),ar=arInfo(est);
   const jr=S.actuals[judgeId()];
+  const vn=bestE1RM(wf,'narrow'), vf=bestE1RM(wf,'feetup');
+  const vline=(vn||vf)?`<span class="sub">ナロー推定 ≈ ${vn?fmt(vn.e1rm)+'kg':'—'} ／ 足上げ推定 ≈ ${vf?fmt(vf.e1rm)+'kg':'—'}</span><br>`:'';
   let h;
   if(jr!==undefined){
     h=+jr===FAIL
@@ -692,7 +711,7 @@ function renderEstAR(wf){
   }else if(est){
     const e5=roundStep(est.e1rm*rpePct(5,10),st), ok=e5>=jw, early=est.week<2;
     h=`<div class="estbanner ${ok?'ok':'early'}"><b>🎯 推定1RM ≈ ${fmt(est.e1rm)}kg ／ 推定5回 ≈ ${fmt(e5)}kg${early?'（参考）':''}</b><br>`+
-      `<span class="sub">根拠: ${esc(est.from)}</span><br>`+
+      `<span class="sub">根拠: ${esc(est.from)}</span><br>`+vline+
       (ok?`判定ライン（${fmt(jw)}kg×5回）に届く水準です。`:`判定ライン ${fmt(jw)}kg×5回まで あと ${fmt(jw-e5)}kg。`)+`</div>`;
   }else{
     h=`<div class="estbanner early"><b>判定ライン：W12で ${fmt(jw)}kg×5回</b><br><span class="sub">記録をつけると、推定1RMと推定5回の重さがここに出ます。</span></div>`;
@@ -701,8 +720,9 @@ function renderEstAR(wf){
   const el=document.getElementById('arbanner');
   if(!ar){el.innerHTML='';return;}
   const sign=ar.percent>0?'+':'';
-  el.innerHTML=`<div class="arbanner"><div>📈 実測を反映中　以降の週 <b>${sign}${ar.percent.toFixed(1)}%</b><br>`+
-    `<span style="opacity:.8">最終反映 ${ar.weekLabel}${ar.dir?'（'+ar.dir+'）':''}</span></div>`+
+  const fs=autoRegulate(S.lift,weakness(),S.actuals).finals, pc=x=>`${x>=1?'+':''}${((x-1)*100).toFixed(1)}%`;
+  el.innerHTML=`<div class="arbanner"><div>📈 実測を反映中（以降の週）<br><b>本番 ${pc(fs.comp)}・ナロー ${pc(fs.narrow)}・足上げ ${pc(fs.feetup)}</b><br>`+
+    `<span style="opacity:.8">最終反映 ${ar.weekLabel}</span></div>`+
     `<button onclick="resetAR()">解除</button></div>`;
 }
 function renderSched(){
@@ -766,6 +786,9 @@ function resetAR(){
   Object.keys(S.actuals).forEach(id=>{if(id.indexOf(pre)===0)delete S.actuals[id];});
   S.adjustments=S.adjustments.filter(a=>a.lift!==S.lift);
   save(); render(); toast('実測の記録と自動調整を解除しました');}
+function setVmax(role,v){const n=parseFloat(v);
+  if(isNaN(n)||n<MINW||n>MAXW){toast(`${MINW}〜${MAXW}kg の範囲で入力してください`);render();return;}
+  cfg().vmax[role]=round125(n); save(); flash(); render();}
 function setCfg(field,v){const n=parseFloat(v);
   if(isNaN(n)){toast('数値を入力してください');render();return;}
   if(n<MINW||n>MAXW){toast(`${MINW}〜${MAXW}kg の範囲で入力してください`);render();return;}
