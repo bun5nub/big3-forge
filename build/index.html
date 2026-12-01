@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BIG3 FORGE">
+<meta name="theme-color" content="#0a0a0b">
+<title>BIG3 FORGE ｜ 構築期12週</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a0b; --surface:#141414; --elevated:#1d1d1e; --line:#2c2c2e;
+  --text:#f4f3ef; --muted:#9b9b97; --faint:#5d5d5a;
+  --accent:#f7c21a; --accent-dim:#6e560f; --accent-ink:#1a1400;
+  --acc:#4a86d6; --int:#ee7b2b; --del:#5fb85a; --peak:#b56fe0; --test:#ff4d4d;
+  --ok:#5fb85a;
+  --safe-top:env(safe-area-inset-top); --safe-bot:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:'Archivo',system-ui,-apple-system,sans-serif;
+  -webkit-text-size-adjust:100%;overscroll-behavior-y:none;}
+body{padding-bottom:calc(28px + var(--safe-bot));}
+.mono{font-family:'DM Mono',ui-monospace,monospace;}
+
+/* ---- Header ---- */
+header{position:sticky;top:0;z-index:50;
+  background:linear-gradient(180deg,#0a0a0b 72%,rgba(10,10,11,.92));
+  padding:calc(12px + var(--safe-top)) 16px 0;border-bottom:2px solid var(--accent);
+  backdrop-filter:blur(8px);}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.brand{display:flex;align-items:center;gap:11px;min-width:0;}
+.emblem{width:44px;height:44px;flex:none;border:2px solid var(--accent);border-radius:12px;
+  display:flex;align-items:center;justify-content:center;color:var(--accent);}
+.logo{font-family:'Anton',sans-serif;font-weight:400;font-size:26px;letter-spacing:1.2px;line-height:.92;text-transform:uppercase;}
+.logo b{color:var(--accent);font-weight:400;}
+.goal{font-family:'DM Mono';font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.4px;}
+.goal s{color:var(--accent);text-decoration:none;font-weight:500;}
+.ring{position:relative;width:52px;height:52px;flex:none;}
+.ring svg{transform:rotate(-90deg);}
+.ringpct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:'DM Mono';font-size:12px;font-weight:500;color:var(--text);}
+.savetag{font-size:10px;color:var(--faint);}
+.barmeta{display:flex;justify-content:space-between;margin-top:10px;font-size:11px;color:var(--muted);}
+.barmeta .count{font-family:'DM Mono';color:var(--text);font-weight:500;}
+
+/* ---- Lift tabs ---- */
+.tabs{display:flex;gap:6px;margin-top:12px;}
+.tab{flex:1;background:transparent;border:none;border-bottom:3px solid transparent;
+  color:var(--muted);font-family:'Anton',sans-serif;font-size:15px;letter-spacing:.6px;
+  padding:9px 4px 10px;cursor:pointer;text-transform:uppercase;transition:.15s;}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent);}
+
+/* ---- Setup card ---- */
+.setup{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:12px 12px 0;padding:13px 14px;}
+.setup .lbl{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.5px;margin-bottom:9px;text-transform:uppercase;}
+.inrow{display:flex;gap:10px;}
+.infield{flex:1;}
+.infield span{display:block;font-size:11px;color:var(--muted);margin-bottom:4px;}
+.infield .u{font-size:10px;color:var(--faint);}
+.numin{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);
+  font-family:'DM Mono';font-size:18px;font-weight:500;border-radius:9px;padding:9px 10px;text-align:center;}
+.numin.tgt{border-color:var(--accent-dim);color:var(--accent);}
+.feasib{font-size:11.5px;line-height:1.5;margin-top:10px;border-radius:9px;padding:8px 10px;}
+.feasib.ok{color:var(--ok);background:rgba(95,184,90,.10);}
+.feasib.warn{color:var(--int);background:rgba(238,123,43,.12);}
+.feasib.bad{color:var(--test);background:rgba(255,77,77,.12);}
+.moderow{display:flex;gap:6px;margin-bottom:11px;}
+.modebtn{flex:1;background:var(--bg);border:1px solid var(--line);color:var(--muted);
+  font-family:inherit;font-size:11.5px;font-weight:700;padding:8px 4px;border-radius:9px;cursor:pointer;}
+.modebtn.on{background:var(--elevated);border-color:var(--accent-dim);color:var(--accent);}
+.freqrow{display:flex;align-items:center;gap:8px;margin-top:10px;}
+.freqrow span{font-size:11px;color:var(--muted);}
+.freqseg{display:flex;gap:4px;}
+.freqseg button{background:var(--bg);border:1px solid var(--line);color:var(--muted);
+  font-family:'DM Mono';font-size:12px;width:34px;padding:6px 0;border-radius:8px;cursor:pointer;}
+.freqseg button.on{background:var(--accent);border-color:var(--accent);color:#170a05;font-weight:700;}
+.arbanner{display:flex;align-items:center;gap:8px;font-size:11.5px;line-height:1.45;margin-top:10px;
+  border-radius:9px;padding:8px 10px;color:var(--peak);background:rgba(181,111,224,.12);}
+.arbanner button{margin-left:auto;flex:none;background:transparent;border:1px solid var(--peak);
+  color:var(--peak);font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:7px;cursor:pointer;}
+.sched{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin:12px 12px 0;padding:12px 14px;}
+.sched .lbl{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.5px;margin-bottom:9px;text-transform:uppercase;}
+.schedgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+.schedgrid .d{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 2px;text-align:center;min-height:54px;}
+.schedgrid .d .dn{font-size:10px;color:var(--faint);margin-bottom:4px;}
+.schedgrid .d .pill{display:block;font-size:10px;font-weight:700;border-radius:5px;padding:2px 0;margin:2px 1px;color:#0a0a0b;}
+.schedgrid .d .rest{font-size:10px;color:var(--faint);margin-top:8px;}
+.schedwarn{font-size:11.5px;line-height:1.5;margin-top:10px;border-radius:9px;padding:8px 10px;}
+.schedwarn.ok{color:var(--ok);background:rgba(95,184,90,.10);}
+.schedwarn.warn{color:var(--int);background:rgba(238,123,43,.12);}
+.schedwarn.bad{color:var(--test);background:rgba(255,77,77,.12);}
+.today{background:linear-gradient(135deg,#1a1709,var(--surface));border:1px solid var(--accent-dim);
+  border-radius:14px;margin:12px 12px 0;padding:13px 14px;cursor:pointer;}
+.today:active{background:var(--elevated);}
+.today .thead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.today .tt{font-size:11px;color:var(--accent);font-weight:800;letter-spacing:.6px;text-transform:uppercase;}
+.today .tgo{font-size:11px;color:var(--accent);border:1px solid var(--accent-dim);border-radius:7px;padding:3px 9px;white-space:nowrap;}
+.today .tsub{font-size:13px;font-weight:700;line-height:1.3;}
+.today .tph{font-size:10.5px;color:var(--muted);margin-top:2px;}
+.today .titem{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;margin-top:7px;
+  padding-top:7px;border-top:1px solid var(--line);}
+.today .titem .nm{color:var(--text);min-width:0;}
+.today .titem .wt{font-family:'DM Mono';color:var(--accent);white-space:nowrap;}
+.today .titem.dn .nm{color:var(--faint);text-decoration:line-through;}
+.today .tnone{font-size:12.5px;color:var(--del);font-weight:700;}
+
+/* ---- Toolbar ---- */
+.tools{display:flex;gap:8px;padding:12px 16px 4px;flex-wrap:wrap;}
+.tbtn{flex:1;min-width:84px;background:var(--surface);border:1px solid var(--line);
+  color:var(--text);font-family:inherit;font-size:12px;font-weight:600;
+  padding:10px 8px;border-radius:11px;cursor:pointer;text-align:center;}
+.tbtn:active{background:var(--elevated);}
+.tbtn.go{background:var(--accent);border-color:var(--accent);color:#170a05;}
+.tbtn.book{background:var(--elevated);border-color:var(--accent-dim);color:var(--accent);}
+
+.legend{display:flex;gap:6px;flex-wrap:wrap;padding:8px 16px 4px;}
+.lg{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:4px;}
+.lg i{width:9px;height:9px;border-radius:3px;display:inline-block;}
+
+/* ---- Week card ---- */
+main{padding:8px 12px;}
+.wk{background:var(--surface);border:1px solid var(--line);border-radius:16px;
+  margin:10px 0;overflow:hidden;border-left:4px solid var(--phase);}
+.wkhead{display:flex;align-items:center;gap:10px;padding:15px 14px;cursor:pointer;}
+.wkhead .ttl{flex:1;min-width:0;}
+.wkhead .lab{font-weight:800;font-size:14.5px;line-height:1.25;}
+.wkhead .phase{font-size:10.5px;color:var(--phase);font-weight:700;letter-spacing:.4px;margin-top:2px;}
+.wkprog{font-family:'DM Mono';font-size:12px;color:var(--muted);white-space:nowrap;}
+.wkprog.done{color:var(--ok);}
+.chev{color:var(--faint);font-size:13px;transition:transform .25s;}
+.wk.open .chev{transform:rotate(90deg);}
+.wk.alldone{border-left-color:var(--ok);}
+.wk.alldone .wkhead .lab::after{content:" ✓";color:var(--ok);}
+
+.wkbody{display:none;padding:0 14px 14px;}
+.wk.open .wkbody{display:block;animation:fade .25s;}
+@keyframes fade{from{opacity:0;transform:translateY(-4px);}to{opacity:1;}}
+.intro{font-size:12px;color:var(--muted);line-height:1.5;background:var(--elevated);
+  border-radius:10px;padding:9px 11px;margin-bottom:12px;}
+
+/* ---- Day ---- */
+.day{margin-top:14px;}
+.dayhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+.dayname{font-weight:700;font-size:13px;color:var(--text);}
+.dateinp{background:var(--elevated);border:1px solid var(--line);color:var(--text);
+  font-family:'DM Mono';font-size:12px;border-radius:9px;padding:7px 9px;min-width:140px;}
+.dateinp::-webkit-date-and-time-value{text-align:left;}
+
+.ex{display:flex;align-items:flex-start;gap:11px;padding:11px 4px;border-top:1px solid var(--line);}
+.ex:first-of-type{border-top:none;}
+.chk{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--faint);
+  margin-top:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:.15s;background:transparent;}
+.chk svg{width:15px;height:15px;stroke:#170a05;stroke-width:3.5;fill:none;
+  stroke-linecap:round;stroke-linejoin:round;opacity:0;}
+.ex.done .chk{background:var(--accent);border-color:var(--accent);}
+.ex.done .chk svg{opacity:1;}
+.exmain{flex:1;min-width:0;}
+.exname{font-size:13.5px;font-weight:600;line-height:1.3;}
+.ex.done .exname{color:var(--muted);text-decoration:line-through;text-decoration-color:var(--accent-dim);}
+.exnums{font-family:'DM Mono';font-size:12.5px;color:var(--accent);margin-top:3px;}
+.exnums .lt{color:var(--muted);}
+.exnums.speed{color:var(--int);}
+.exnums.warm{color:var(--muted);}
+.rpe{flex:none;font-family:'DM Mono';font-size:11px;font-weight:500;color:var(--muted);
+  border:1px solid var(--line);border-radius:7px;padding:3px 6px;margin-top:1px;white-space:nowrap;}
+.actual{margin-top:6px;}
+.actual input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);
+  font-family:'DM Mono';font-size:12px;border-radius:8px;padding:6px 9px;}
+.actual input::placeholder{color:var(--faint);}
+.actual select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);
+  font-family:'Archivo',sans-serif;font-size:12.5px;border-radius:8px;padding:8px 9px;}
+.reco{font-size:11.5px;margin-top:6px;border-radius:8px;padding:7px 9px;line-height:1.45;}
+.reco.ok{color:var(--ok);background:rgba(95,184,90,.10);}
+.reco.up{color:var(--accent);background:rgba(247,194,26,.12);}
+.reco.down{color:var(--test);background:rgba(255,77,77,.12);}
+.suggest{display:inline-block;margin-left:8px;font-size:10.5px;color:var(--accent);
+  border:1px dashed var(--accent-dim);border-radius:6px;padding:1px 6px;font-family:'Archivo',sans-serif;}
+.memo{font-size:11.5px;color:var(--faint);line-height:1.5;margin-top:11px;
+  padding-left:11px;border-left:2px solid var(--line);}
+.rest .exnums{display:none;}
+
+.note{font-size:11px;color:var(--faint);text-align:center;padding:22px 24px;line-height:1.6;}
+.note a{color:var(--muted);}
+#file{display:none;}
+.toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-bot));transform:translateX(-50%) translateY(20px);
+  background:var(--accent);color:#170a05;font-weight:700;font-size:13px;padding:10px 20px;border-radius:30px;
+  opacity:0;transition:.3s;z-index:100;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* ---- 種目説明 (info sheet) ---- */
+.exname.tappable{cursor:pointer;}
+.exname .info{display:inline-block;margin-left:7px;font-size:10.5px;color:var(--accent);
+  border:1px solid var(--accent-dim);border-radius:6px;padding:1px 6px;vertical-align:middle;font-weight:600;white-space:nowrap;}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:.25s;z-index:200;}
+.overlay.show{opacity:1;pointer-events:auto;}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:201;background:var(--surface);border-top:1px solid var(--line);
+  border-radius:18px 18px 0 0;padding:16px 18px calc(28px + var(--safe-bot));max-height:84vh;overflow-y:auto;
+  transform:translateY(101%);transition:.28s cubic-bezier(.2,.8,.2,1);-webkit-overflow-scrolling:touch;}
+.sheet.show{transform:translateY(0);}
+.sheet .grip{width:42px;height:4px;border-radius:3px;background:var(--line);margin:2px auto 14px;}
+.sheet .close{position:absolute;top:14px;right:16px;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);
+  background:var(--elevated);color:var(--text);font-size:17px;line-height:1;cursor:pointer;}
+.sheet h3{margin:2px 40px 2px 0;font-size:18px;font-weight:800;line-height:1.3;}
+.sheet .diff{color:var(--muted);font-size:12.5px;line-height:1.5;margin:6px 0 4px;}
+.sheet h4{font-size:11px;color:var(--accent);font-weight:700;letter-spacing:.6px;margin:16px 0 6px;}
+.sheet ol{margin:0;padding-left:20px;}
+.sheet ol li{font-size:13.5px;line-height:1.6;margin-bottom:6px;}
+.sheet .box{font-size:13px;line-height:1.55;background:var(--elevated);border-radius:10px;padding:10px 12px;}
+.sheet .box.warn{border-left:3px solid var(--test);}
+.sheet .box.aim{border-left:3px solid var(--accent);}
+.idxbtn{display:block;width:100%;text-align:left;background:var(--elevated);border:1px solid var(--line);
+  color:var(--text);font-family:inherit;font-size:14px;font-weight:700;padding:13px 14px;border-radius:11px;margin-bottom:8px;cursor:pointer;}
+.idxbtn small{display:block;color:var(--muted);font-weight:400;font-size:11.5px;margin-top:3px;}
+/* ---- v2 追加分 ---- */
+.dateinp{min-width:0;width:128px;}
+.datewrap{display:flex;align-items:center;gap:6px;flex:none;}
+.todaybtn{flex:none;background:var(--elevated);border:1px solid var(--accent-dim);color:var(--accent);
+  font-family:inherit;font-size:11.5px;font-weight:700;border-radius:9px;padding:8px 10px;cursor:pointer;}
+.todaybtn[disabled]{border-color:var(--line);color:var(--faint);cursor:default;}
+.weakrow{margin-top:10px;}
+.weakrow .wl{display:block;font-size:11px;color:var(--muted);margin-bottom:5px;}
+.weakrow select{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);
+  font-family:'Archivo',sans-serif;font-size:12.5px;border-radius:8px;padding:8px 9px;}
+.weakfx{font-size:10.5px;color:var(--faint);margin-top:5px;line-height:1.45;}
+.estbanner{font-size:11.5px;line-height:1.5;margin-top:10px;border-radius:9px;padding:8px 10px;}
+.estbanner b{font-size:12px;}
+.estbanner .sub{opacity:.75;font-size:10.5px;}
+.estbanner.early{color:var(--peak);background:rgba(181,111,224,.12);}
+.estbanner.ok{color:var(--ok);background:rgba(95,184,90,.10);}
+.estbanner.bad{color:var(--test);background:rgba(255,77,77,.12);}
+.arbanner{align-items:flex-start;}
+.arbanner .att{font-family:'DM Mono',ui-monospace,monospace;font-size:11px;opacity:.85;}
+.restoretxt{width:100%;height:130px;margin-top:12px;background:var(--bg);border:1px solid var(--line);color:var(--text);
+  font-family:'DM Mono',ui-monospace,monospace;font-size:11px;border-radius:10px;padding:9px 10px;resize:vertical;}
+.rrow{display:flex;gap:8px;margin-top:10px;}
+.tbtn.wide{display:block;width:100%;margin-top:12px;}
+.rtable{width:100%;border-collapse:collapse;font-size:12px;}
+.rtable th{color:var(--muted);font-weight:600;font-size:10.5px;text-align:left;padding:4px 4px;border-bottom:1px solid var(--line);}
+.freqseg{align-items:center;}
+/* 週を開いたとき、固定ヘッダーの下に週の見出しが隠れないようにする */
+.wk{scroll-margin-top:calc(150px + var(--safe-top));}
+.rtable td{font-family:'DM Mono',ui-monospace,monospace;padding:7px 4px;border-bottom:1px solid var(--line);}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="brand">
+      <div class="emblem" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="6" y1="13" x2="20" y2="13"/>
+          <rect x="2.5" y="9" width="3.2" height="8" rx="1.2" fill="currentColor" stroke="none"/>
+          <rect x="20.3" y="9" width="3.2" height="8" rx="1.2" fill="currentColor" stroke="none"/>
+          <line x1="7.5" y1="10.5" x2="7.5" y2="15.5"/>
+          <line x1="18.5" y1="10.5" x2="18.5" y2="15.5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="logo" id="logo">BIG3 <b id="liftname">BENCH</b></div>
+        <div class="goal"><span id="dispcur">115</span> → <s id="disptgt">120 KG</s> ・構築期</div>
+      </div>
+    </div>
+    <div class="ring">
+      <svg width="52" height="52" viewBox="0 0 52 52">
+        <circle cx="26" cy="26" r="21" fill="none" stroke="var(--elevated)" stroke-width="5"/>
+        <circle id="ringfill" cx="26" cy="26" r="21" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="131.9" stroke-dashoffset="131.9" style="transition:stroke-dashoffset .45s ease"/>
+      </svg>
+      <span class="ringpct" id="pctlabel">0%</span>
+    </div>
+  </div>
+  <div class="barmeta">
+    <span><span class="count" id="countlabel">0/0</span> 完了</span>
+    <span class="savetag" id="savetag">✓ 自動保存</span>
+  </div>
+  <div class="tabs" id="tabs"></div>
+</header>
+
+<div class="setup">
+  <div class="moderow" style="display:none">
+    <button class="modebtn" id="mode-focus" onclick="setMode('focus')">1種目に集中</button>
+    <button class="modebtn" id="mode-concurrent" onclick="setMode('concurrent')">BIG3を並行</button>
+  </div>
+  <div class="lbl" id="setuplbl">ベンチプレス｜目標設定</div>
+  <div class="inrow">
+    <label class="infield"><span>現在の最大 <i class="u">1RM kg</i></span>
+      <input class="numin" id="curin" type="number" inputmode="decimal" step="1.25" onchange="setCfg('cur',this.value)"></label>
+    <label class="infield"><span>目標 <i class="u">kg</i></span>
+      <input class="numin tgt" id="tgtin" type="number" inputmode="decimal" step="1.25" onchange="setCfg('tgt',this.value)"></label>
+  </div>
+  <div class="freqrow"><span>週の頻度</span><div class="freqseg" id="freqseg"></div></div>
+  <div class="freqrow"><span>重量の刻み</span><div class="freqseg" id="stepseg"></div></div>
+  <div class="weakrow" style="display:none">
+    <span class="wl" id="weaklbl">弱点</span>
+    <select id="weaksel" onchange="setWeak(this.value)"></select>
+    <div class="weakfx" id="weakfx"></div>
+  </div>
+  <div class="feasib" id="feasib"></div>
+  <div id="estbanner"></div>
+  <div id="arbanner"></div>
+</div>
+<div class="sched" id="sched" style="display:none">
+  <div class="lbl">推奨 週スケジュール</div>
+  <div class="schedgrid" id="schedgrid"></div>
+  <div class="schedwarn" id="schedwarn"></div>
+</div>
+<div class="today" id="today" style="display:none"></div>
+
+<div class="tools">
+  <button class="tbtn go" onclick="jumpNext()">次の未完了へ</button>
+  <button class="tbtn book" onclick="openIndex()">📖 種目の説明</button>
+  <button class="tbtn" onclick="exportData()">バックアップ書出</button>
+  <button class="tbtn" onclick="openRestore()">復元</button>
+  <button class="tbtn" onclick="resetAll()">リセット</button>
+  <input type="file" id="file" onchange="importFile(this)">
+</div>
+<div class="legend">
+  <span class="lg"><i style="background:var(--acc)"></i>筋肥大</span>
+  <span class="lg"><i style="background:var(--int)"></i>筋力×量</span>
+  <span class="lg"><i style="background:var(--del)"></i>軽い週</span>
+  <span class="lg"><i style="background:var(--peak)"></i>筋力</span>
+  <span class="lg"><i style="background:var(--test)"></i>判定</span>
+</div>
+
+<main id="app"></main>
+<div class="note">
+  iPhoneでアプリ化:<br>Safariの共有ボタン → 「ホーム画面に追加」<br>
+  構築期12週（ベンチ専用）：計画の重量は「現在の最大」基準のまま上げず、<br>
+  記録（あと何回残せたか）に応じて次の週から自動で上げ下げします。<br>
+  記録はこのブラウザ内に保存され、ピーキング版・iOS版とは別です。
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="overlay" onclick="closeSheet()"></div>
+<div class="sheet" id="sheet"><div class="grip"></div><button class="close" onclick="closeSheet()">✕</button><div id="sheetbody"></div></div>
+
+<script>
+/* ===== データ（iOS版 Program.swift / Explain.swift から自動変換。手で編集しない） ===== */
+const DATA={"RPE_ROWS":[[10.0,[1.0,0.955,0.922,0.892,0.863,0.837,0.811,0.786,0.762,0.739]],[9.5,[0.978,0.939,0.907,0.878,0.85,0.824,0.799,0.774,0.751,0.723]],[9.0,[0.955,0.922,0.892,0.863,0.837,0.811,0.786,0.762,0.739,0.707]],[8.5,[0.939,0.907,0.878,0.85,0.824,0.799,0.774,0.751,0.723,0.694]],[8.0,[0.922,0.892,0.863,0.837,0.811,0.786,0.762,0.739,0.707,0.68]],[7.5,[0.907,0.878,0.85,0.824,0.799,0.774,0.751,0.723,0.694,0.667]],[7.0,[0.892,0.863,0.837,0.811,0.786,0.762,0.739,0.707,0.68,0.653]],[6.5,[0.878,0.85,0.824,0.799,0.774,0.751,0.723,0.694,0.667,0.64]],[6.0,[0.863,0.837,0.811,0.786,0.762,0.739,0.707,0.68,0.653,0.626]],[5.0,[0.837,0.811,0.786,0.762,0.739,0.707,0.68,0.653,0.626,0.599]]],"PROG":[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,1.0],"TPL":[{"lab":"Week 1 ｜ ブロック1 筋肥大","ph":"筋肥大","color":"acc","intro":"本番ベンチを毎回やる構成。週25セットから。本番はRPE7（あと3回残す）、補助とバックオフはあと2回残す強さで。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.707,8,4,"RPE7",1],["narrow",0.68,10,3,"RPE8",1],["comp",0.667,10,2,"RPE7.5",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.786,5,4,"RPE7",1],["spoto",0.786,6,2,"RPE8",1],["feetup",0.68,10,2,"RPE8",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.762,6,3,"RPE7",1],["pin",0.811,5,2,"RPE8",1],["narrow",0.68,10,3,"RPE8",1]]}]},{"lab":"Week 2 ｜ 筋肥大（+3セット）","ph":"筋肥大","color":"acc","intro":"重量ではなくセット数で漸進（週28セット）。本番RPE7.5、補助はあと1〜2回。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.723,8,4,"RPE7.5",1],["narrow",0.694,10,3,"RPE8.5",1],["comp",0.68,10,3,"RPE8",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.799,5,5,"RPE7.5",1],["spoto",0.799,6,2,"RPE8.5",1],["feetup",0.694,10,3,"RPE8.5",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.774,6,3,"RPE7.5",1],["pin",0.824,5,2,"RPE8.5",1],["narrow",0.694,10,3,"RPE8.5",1]]}]},{"lab":"Week 3 ｜ 筋肥大（最大量）","ph":"筋肥大","color":"acc","intro":"このブロック最大の週31セット。疲れて当然。翌週の軽い週で回収する前提。本番RPE8、補助はあと1回。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.739,8,5,"RPE8",1],["narrow",0.707,10,3,"RPE9",1],["comp",0.694,10,3,"RPE8.5",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.811,5,5,"RPE8",1],["spoto",0.811,6,3,"RPE9",1],["feetup",0.707,10,3,"RPE9",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.786,6,3,"RPE8",1],["pin",0.837,5,3,"RPE9",1],["narrow",0.707,10,3,"RPE9",1]]}]},{"lab":"Week 4 ｜ ★軽い週★","ph":"軽い週","color":"del","intro":"量を約1/3に。余裕を残して終える。ここで追い込むと次のブロックが伸びません。","days":[{"n":"Day1","dt":"deload","lifts":[["comp",0.739,5,3,"RPE5",1],["narrow",0.653,8,2,"RPE5",1]]},{"n":"Day2","dt":"deload","lifts":[["comp",0.739,5,2,"RPE5",1]]},{"n":"Day3","dt":"deload","lifts":[["comp",0.786,3,2,"RPE5",1],["feetup",0.653,8,2,"RPE5",1]]}]},{"lab":"Week 5 ｜ ブロック2 筋力×量","ph":"筋力×量","color":"int","intro":"回数を1〜2回減らして重量帯を上げる。週25セット。本番RPE7.5。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.774,6,4,"RPE7.5",1],["narrow",0.751,8,3,"RPE8.5",1],["comp",0.739,8,2,"RPE8",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.824,4,4,"RPE7.5",1],["spoto",0.824,5,2,"RPE8.5",1],["feetup",0.751,8,2,"RPE8.5",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.799,5,3,"RPE7.5",1],["pin",0.85,4,2,"RPE8.5",1],["narrow",0.751,8,3,"RPE8.5",1]]}]},{"lab":"Week 6 ｜ 筋力×量（+3セット）","ph":"筋力×量","color":"int","intro":"週28セット。本番RPE8。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.786,6,4,"RPE8",1],["narrow",0.762,8,3,"RPE9",1],["comp",0.751,8,3,"RPE8.5",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.837,4,5,"RPE8",1],["spoto",0.837,5,2,"RPE9",1],["feetup",0.762,8,3,"RPE9",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.811,5,3,"RPE8",1],["pin",0.863,4,2,"RPE9",1],["narrow",0.762,8,3,"RPE9",1]]}]},{"lab":"Week 7 ｜ 筋力×量（最大量）","ph":"筋力×量","color":"int","intro":"週31セット。本番RPE8.5。翌週は軽い週。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.799,6,5,"RPE8.5",1],["narrow",0.762,8,3,"RPE9",1],["comp",0.762,8,3,"RPE9",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.85,4,5,"RPE8.5",1],["spoto",0.837,5,3,"RPE9",1],["feetup",0.762,8,3,"RPE9",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.824,5,3,"RPE8.5",1],["pin",0.863,4,3,"RPE9",1],["narrow",0.762,8,3,"RPE9",1]]}]},{"lab":"Week 8 ｜ ★軽い週★","ph":"軽い週","color":"del","intro":"量を約1/3に。最後のブロックに向けて疲労を抜く。","days":[{"n":"Day1","dt":"deload","lifts":[["comp",0.762,4,3,"RPE5",1],["narrow",0.707,6,2,"RPE5",1]]},{"n":"Day2","dt":"deload","lifts":[["comp",0.762,4,2,"RPE5",1]]},{"n":"Day3","dt":"deload","lifts":[["comp",0.786,3,2,"RPE5",1],["feetup",0.707,6,2,"RPE5",1]]}]},{"lab":"Week 9 ｜ ブロック3 筋力","ph":"筋力","color":"peak","intro":"低回数で重量帯へ。週25セット。本番RPE8。シングル（1回）はやりません。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.811,5,4,"RPE8",1],["narrow",0.811,6,3,"RPE9",1],["comp",0.774,7,2,"RPE8.5",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.863,3,4,"RPE8",1],["spoto",0.863,4,2,"RPE9",1],["feetup",0.811,6,2,"RPE9",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.837,4,3,"RPE8",1],["pin",0.892,3,2,"RPE9",1],["narrow",0.811,6,3,"RPE9",1]]}]},{"lab":"Week 10 ｜ 筋力（最大量）","ph":"筋力","color":"peak","intro":"週28セット。本番RPE8.5。このブロックの山。","days":[{"n":"Day1 量","dt":"vol","lifts":[["comp",0.824,5,4,"RPE8.5",1],["narrow",0.811,6,3,"RPE9",1],["comp",0.786,7,3,"RPE9",1,"本番バックオフ"]]},{"n":"Day2 重","dt":"heavy","lifts":[["comp",0.878,3,5,"RPE8.5",1],["spoto",0.863,4,2,"RPE9",1],["feetup",0.811,6,3,"RPE9",1]]},{"n":"Day3 中","dt":"mid","lifts":[["comp",0.85,4,3,"RPE8.5",1],["pin",0.892,3,2,"RPE9",1],["narrow",0.811,6,3,"RPE9",1]]}]},{"lab":"Week 11 ｜ テスト前（量を半分）","ph":"テスト前","color":"peak","intro":"量を半分にして疲労を抜く。全種目RPE7.5。翌週の5回テストに備える。","days":[{"n":"Day1","dt":"taper","lifts":[["comp",0.799,5,2,"RPE7.5",1],["narrow",0.774,6,2,"RPE7.5",1]]},{"n":"Day2","dt":"taper","lifts":[["comp",0.85,3,2,"RPE7.5",1],["spoto",0.824,4,2,"RPE7.5",1]]},{"n":"Day3","dt":"taper","lifts":[["comp",0.824,4,2,"RPE7.5",1],["pin",0.85,3,2,"RPE7.5",1],["narrow",0.774,6,2,"RPE7.5",1]]}]},{"lab":"Week 12 ｜ ★5回テスト（判定）★","ph":"判定","color":"test","intro":"判定セットが5回挙がれば合格 → 次は4週間のピーキングで目標へ。挙がらなければ構築期をもう1周（「現在の最大」を推定1RMに更新して再開）。セット間4〜5分。","days":[{"n":"Test","dt":"test","lifts":[["warmup",0.5,5,1,"",3,"W-up①"],["warmup",0.65,3,1,"",3,"W-up②"],["warmup",0.75,2,1,"",3,"W-up③"],["comp",0.8,5,1,"RPE8",1,"確認セット"],["judge",0.863,5,1,"RPE10",1]]}]}],"LIFTMETA":{"bench":{"jp":"ベンチプレス","short":"BENCH","cur":115,"tgt":120,"freq":3,"names":{"comp":"ベンチ(コンペ)","narrow":"ナロー(クローズグリップ)","spoto":"スポトプレス","feetup":"足上げベンチ","pin":"ピンプレス(胸高・デッドストップ)","overload":"オーバーロード(高ピン/ボードプレス)","dynamic":"ダイナミックベンチ","warmup":"ウォームアップ","rest":"完全休養","judge":"5回テスト（判定）"},"acc":{"vol":"本番でフォームを固める。ナローとバックオフは、あと1〜2回残す強さで。","heavy":"本番は重めの低回数（セット間3分）。スポトは胸の数cm上で1秒止める。足上げは脚を使わず上半身だけで押す。","mid":"本番は中重量。ピンは毎回胸の高さで完全に止めてから押す。ナローは肘を締めて三頭で押し切る。","deload":"動きの確認のみ。余裕を残して終える。","taper":"量を半分に。速く挙がる重さで終え、疲れを残さない。","test":"アップ → 確認セット → 判定セット。セーフティ必須。5回目が止まりそうなら無理に押さず終了し「挙がらなかった」を記録。"},"adj":{"comp":1.0,"narrow":0.88,"spoto":0.92,"feetup":0.93,"pin":0.94,"overload":1.0,"dynamic":1.0,"warmup":1.0,"rest":1.0,"judge":1.0}}},"WEAK_REMAP":{},"EXPLAIN":{"bench":{"base":{"t":"基本フォーム & 安全","diff":"全種目に共通。まずここを押さえる。","how":["ベンチに寝て、目線がバーの真下にくる位置に","肩甲骨を寄せて下げる(胸を張る)。軽くアーチを作る","足は床をしっかり踏む(かかとを引く)","グリップは肩幅よりやや広め。親指は必ず握り込む(サムレス厳禁)","息を吸って腹圧 → みぞおち〜乳頭の間へコントロールして下ろす → 脚で床を押しながら肩の上へ押し切る"],"aim":"全バリエーションの土台になるフォーム。","warn":"ラックのセーフティを必ず『胸の高さの少し下』にセット。潰れてもバーが止まります。"},"comp":{"t":"ベンチ(コンペ)","diff":"基本フォームそのまま。毎回まったく同じ動きで反復する。","how":["みぞおち〜乳頭の間に下ろし、胸に軽く触れる","止めずに(または一定リズムで)肩の上へ押し切る","毎回同じフォーム・同じ軌道を意識する"],"aim":"本番フォームの固め・再現性。","warn":"フォームを毎回ブレさせないことが最優先。"},"narrow":{"t":"ナロー(クローズグリップ)","diff":"手幅を狭め、肘を締めて腕(三頭筋)で押す。","how":["手幅を肩幅くらいに(狭めすぎ厳禁)","肘を体側に近づけて、みぞおち寄りに下ろす","胸より腕の裏(三頭筋)で押す感覚で挙げる"],"aim":"三頭筋・ロックアウト(押し切り)の強化。","warn":"狭くしすぎると手首を痛める。肩肘が痛ければ少し広げる。"},"spoto":{"t":"スポトプレス","diff":"胸に着けず、胸の手前で止める。","how":["胸の2〜3cm手前まで下ろす","そこで1秒静止(バーは胸に触れない)","静止位置から押し上げる"],"aim":"一番詰まる局面そのものを鍛える。","warn":"止める高さを毎回一定に。"},"feetup":{"t":"足上げベンチ","diff":"足を床から離し、上半身だけで挙げる。","how":["足をベンチに乗せる、または膝を曲げて宙に上げる","アーチ・脚の反動を使わず、大胸筋と体幹で挙げる","バランスを保ちながらゆっくり動作"],"aim":"脚に頼らない純粋な上半身の力。","warn":"バランスを崩しやすい→重量控えめ・セーフティ必須。"},"pin":{"t":"ピンプレス(胸高・デッドストップ) ★最重要","diff":"ピンに置いた静止状態から、ゼロ初速で押す。","how":["ラックのピンを『胸に着く高さ』にセット","バーをピンに完全に置き、一瞬力を抜く","止まった状態から一気に押し上げる"],"aim":"ボトムの絶対筋力。最強の武器。","warn":"毎回しっかり降ろし切り、脱力してから押す。反動を使わない。"},"overload":{"t":"オーバーロード(高ピン/ボードプレス)","diff":"可動域を上半分だけに狭め、目標を超える重量を持つ。","how":["ピンを『胸から10〜15cm上』にセット(またはボードを胸に乗せる)","目標重量を超える重さをラックから受け、上半分だけ押し切る","1レップごとにピンへ置き、完全に静止させる"],"aim":"目標重量そのものを体に通しておく。本番でバーが『未知の重さ』にならないようにする神経系の準備。","warn":"セーフティ必須・補助者推奨。可動域を欲張って下げない。潰れる種目ではないので余裕を残して終える。"},"dynamic":{"t":"ダイナミックベンチ(スピード)","diff":"軽い重量を、押すときだけ全力で速く。","how":["軽い重量(50〜65%)を使う","下ろしは普通の速さで","押す瞬間だけ爆発的に・できる限り速く挙げる"],"aim":"胸からの初速(力の立ち上がり)を上げる。","warn":"重さでなく速度が目的。セット間はしっかり休む。"},"judge":{"t":"5回テスト（判定）","diff":"目標1RMに相当する重さで5回。挙がれば、目標に届く土台ができた証拠です。","how":["アップ（W-up①〜③）で体を温める","確認セット5回で、バーの速さと調子を確認する","4〜5分休んで判定セットを5回。フォームを崩さない範囲で","記録欄で、5回できたら残せた回数を、できなかったら「挙がらなかった」を選ぶ"],"aim":"1RMを試さずに、目標1RMに届く土台があるかを判定します。判定の重さは、目標1RMの5回分（RTS表のRPE10・5回＝約86%）を刻みで切り上げた値です。","warn":"セーフティは胸の少し下に。5回目が明らかに止まりそうなら無理に押さず、そこで終了してください。"}}},"WARMUP_EX":{"t":"ウォームアップ","diff":"本番前の準備セット。","how":["軽い重量から段階的に上げる","フォーム確認と関節を温めるのが目的","疲れない範囲で(追い込まない)"],"aim":"本番の重量に体を慣らす。","warn":"ここで疲労を残さない。"},"REST_EX":{"t":"完全休養","diff":"トレーニングを休む日。","how":["重い練習はしない","軽い有酸素やストレッチはOK"],"aim":"疲労を抜いて回復する(ピーキングの肝)。","warn":"『休む勇気』。ここで追い込むと本番に響く。"}};
+/* =====================================================================
+   BIG3 FORGE Web版（v2）
+   - プログラム表・種目名・解説（上の DATA）は iOS版 Program.swift / Explain.swift から自動変換。
+   - 計算は iOS版 Logic/Calc.swift と同一（重量計算・自動補正・刻み）。
+   ===================================================================== */
+const C={acc:'var(--acc)',int:'var(--int)',del:'var(--del)',peak:'var(--peak)',test:'var(--test)'};
+const {RPE_ROWS,PROG,TPL,LIFTMETA,WEAK_REMAP,EXPLAIN,WARMUP_EX,REST_EX}=DATA;
+const LIFTS=["bench"];   // 構築期ページはベンチ専用
+const WEAKS=["balanced","bottom","mid","lockout"];
+const WEAK_JP={balanced:"標準（弱点を指定しない）",bottom:"ボトム（一番下から動かない）",
+  mid:"ミッドレンジ（途中で止まる）",lockout:"ロックアウト（最後に押し／引き切れない）"};
+// 種目タプル: [role, pct(コンペ基準), reps, sets, rpe, kind, label?]  kind: 0=休養 1=本セット 2=スピード 3=ウォームアップ
+const RPE_ASC=RPE_ROWS.slice().sort((a,b)=>a[0]-b[0]);
+
+/* ===== 計算（iOS版 Calc.swift と同一） ===== */
+// RPE(=RIR)×レップ → 1RM比（RTS表。表外のRPEは近い行で丸め）
+function rpePct(reps,rpe){
+  if(!(reps>=1))return null;
+  const r=Math.min(Math.max(reps,1),10);
+  let best=null;
+  for(const row of RPE_ASC){if(best===null||Math.abs(row[0]-rpe)<Math.abs(best[0]-rpe))best=row;}
+  return best?best[1][r-1]:null;
+}
+function e1RM(weight,reps,rpe){const p=rpePct(reps,rpe);return (p&&p>0)?weight/p:null;}
+// 1.25kg単位（1RMの入力値・推定1RMなど「バーに付けない重量」用）
+function round125(x){return Math.round(x/1.25)*1.25;}
+// 重量の刻み：2.5kg = 1.25kgプレートを左右に1枚ずつ / 1.25kg = 端数プレートがあるジム
+const PLATE_STEPS=[2.5,1.25], DEFAULT_PLATE_STEP=2.5;
+function plateStep(st){const v=st&&st.step;return PLATE_STEPS.includes(v)?v:DEFAULT_PLATE_STEP;}
+function roundStep(x,step){return Math.round(x/step)*step;}
+function floorStep(x,step){return Math.floor(x/step+1e-9)*step;}
+
+const FELT={1:5,2:6.5,3:8,4:9,5:10};
+function rpeValue(r){return parseFloat(String(r||'').replace('RPE',''));}
+// 申告の分解能は約±0.5RPE。画面の判定と自動補正は必ずこの同じ基準を使う
+const FEEL_DEADBAND=0.5, LEARN_MIN_RPE=7.0;
+// +1=処方より楽 / 0=処方どおり / -1=処方より重い / null=判定不可
+// 6 = 挙がらなかった（途中で失敗）
+const FAIL=6;
+// 失敗した回数の1つ手前が限界とみなす（1回目で失敗なら1RMは重量の約97.5%）
+function failPct(reps){return reps>=2?rpePct(reps-1,10):1.025;}
+function feelDirection(sel,tRPE){
+  if(+sel===FAIL)return isNaN(tRPE)?null:-1;
+  const felt=FELT[sel]; if(felt===undefined||isNaN(tRPE))return null;
+  const diff=felt-tRPE; if(Math.abs(diff)<=FEEL_DEADBAND)return 0;
+  return diff<0?1:-1;
+}
+// 申告1件から読み取れる「実力 ÷ 処方時の基準max」（1.0=処方どおり）
+function impliedRatio(l,sel){
+  if(l[5]!==1)return null;
+  const tR=rpeValue(l[4]); if(isNaN(tR)||tR<LEARN_MIN_RPE)return null;
+  const dir=feelDirection(sel,tR); if(dir===null)return null;
+  if(dir===0)return 1.0;
+  if(+sel===FAIL){const pT=rpePct(l[2],tR);return pT?pT/failPct(l[2]):null;}
+  const pF=rpePct(l[2],FELT[sel]), pT=rpePct(l[2],tR);
+  if(!pF||!pT||pF<=0)return null;
+  return pT/pF;
+}
+// 直近8件の平均で係数を決める（積算すると複利で上限/下限に張り付くため）
+const AR_WINDOW=8, AR_DAMP=0.7;
+function factorFrom(ratios){
+  if(!ratios.length)return 1;
+  const rec=ratios.slice(-AR_WINDOW);
+  const mean=rec.reduce((a,b)=>a+b,0)/rec.length;
+  const f=1+(mean-1)*AR_DAMP;
+  return Math.round(Math.max(0.93,Math.min(1.07,f))*1000)/1000;
+}
+function roleAdj(lift,role){const a=LIFTMETA[lift].adj[role];return a===undefined?1:a;}
+function tunedRole(role,lift,w){const m=(WEAK_REMAP[lift]||{})[w];return (m&&m[role])||role;}
+function tunedItem(l,lift,w){const r=tunedRole(l[0],lift,w);if(r===l[0])return l;const c=l.slice();c[0]=r;return c;}
+function weakOf(st,lift){const w=st.cfg[lift].weak;return WEAKS.includes(w)?w:'balanced';}
+// 実測 → 週ごとの補正係数
+//  ・週wiの係数は「wiより前の週の記録」だけで決まる（その週の途中で記録しても同じ週の重量は変わらない）
+//  ・各記録には実際に挙げた重量にかかっていた係数を掛け戻して「実力 ÷ 計画」に換算する
+function autoRegulate(lift,weak,actuals,stamp){
+  const weekFactors=[],ratios=[],entries=[]; let last=-1;
+  TPL.forEach((wk,wi)=>{
+    const f=factorFrom(ratios); weekFactors.push(f);
+    wk.days.forEach((d,di)=>d.lifts.forEach((l0,li)=>{
+      const l=tunedItem(l0,lift,weak);
+      const raw=actuals[`${lift}_${wi}_${di}_${li}`]; if(raw===undefined)return;
+      const sel=parseInt(raw,10); if(isNaN(sel))return;
+      const r=impliedRatio(l,sel); if(r===null)return;
+      const before=factorFrom(ratios); ratios.push(r*f); const after=factorFrom(ratios);
+      last=Math.max(last,wi);
+      entries.push({lift,week:wi,day:di,exercise:l[0],feel:sel,targetRpe:rpeValue(l[4]),
+        factorBefore:before,factorAfter:after,createdAt:stamp||''});
+    }));
+  });
+  return {weekFactors,final:factorFrom(ratios),lastLog:last,entries};
+}
+// 判定セットは補正を掛けず、目標1RMの5回分（RPE10・5回）を刻みで切り上げた絶対値
+function judgeWeight(c,step){return Math.ceil(c.tgt*rpePct(5,10)/step-1e-9)*step;}
+function prescribedWeight(c,lift,wi,pct,role,factor,step){
+  if(role==='judge')return judgeWeight(c,step);
+  const ref=c.cur+(c.tgt-c.cur)*PROG[wi];
+  return roundStep(ref*pct*roleAdj(lift,role)*factor,step);
+}
+
+/* ===== State ===== */
+// 旧Web版(big3_v1)はプログラムが違い記録の位置が合わないため、別キーに保存する（旧データは消さない）
+const KEY="big3_build_v1";   // ピーキング版(big3_v2)とは別に保存
+const MINW=20, MAXW=500;
+const ID_RE=/^(bench|squat|deadlift)_\d{1,2}_\d_\d{1,2}$/, DAY_RE=/^(bench|squat|deadlift)_\d{1,2}_\d$/, DATE_RE=/^\d{4}-\d{2}-\d{2}$/;
+function defCfg(k){return {cur:LIFTMETA[k].cur,tgt:LIFTMETA[k].tgt,freq:LIFTMETA[k].freq,tmFactor:1,lastLog:-1};}
+function freshState(){const s={version:2,program:"build1",mode:"focus",lift:"bench",cfg:{},dates:{},checks:{},actuals:{},adjustments:[],open:0};
+  LIFTS.forEach(k=>{s.cfg[k]=defCfg(k);});return s;}
+function clampN(v,min,max,def){const n=typeof v==='number'?v:parseFloat(v);return (isNaN(n)||n<min||n>max)?def:n;}
+const isObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+/* 任意のオブジェクト（iOS版のバックアップを含む）を安全なStateへ正規化 */
+function sanitize(raw){
+  const s=freshState(); if(!isObj(raw))return s;
+  s.mode='focus';
+  s.lift=LIFTS.includes(raw.lift)?raw.lift:'bench';
+  s.open=Number.isInteger(raw.open)?raw.open:0;
+  if(isObj(raw.dates))Object.entries(raw.dates).forEach(([k,v])=>{if(DAY_RE.test(k)&&typeof v==='string'&&DATE_RE.test(v))s.dates[k]=v;});
+  if(isObj(raw.checks))Object.entries(raw.checks).forEach(([k,v])=>{if(ID_RE.test(k)&&v===true)s.checks[k]=true;});
+  if(isObj(raw.actuals))Object.entries(raw.actuals).forEach(([k,v])=>{if(ID_RE.test(k)&&/^[1-6]$/.test(String(v)))s.actuals[k]=String(v);});
+  if(Array.isArray(raw.adjustments))s.adjustments=raw.adjustments.filter(isObj).slice(-200);
+  s.program='build1';
+  ['theme','accent'].forEach(k=>{if(typeof raw[k]==='string')s[k]=raw[k];});
+  if(PLATE_STEPS.includes(raw.step))s.step=raw.step;
+  if(isObj(raw.cfg))LIFTS.forEach(k=>{const c=raw.cfg[k]; if(!isObj(c))return; const d=s.cfg[k];
+    d.cur=clampN(c.cur,MINW,MAXW,d.cur);
+    d.tgt=clampN(c.tgt,MINW,MAXW,d.tgt);
+    d.freq=[1,2,3].includes(c.freq)?c.freq:d.freq;
+    d.tmFactor=clampN(c.tmFactor,0.93,1.07,1);
+    d.lastLog=Number.isInteger(c.lastLog)?c.lastLog:-1;
+    if(WEAKS.includes(c.weak)&&c.weak!=='balanced')d.weak=c.weak;});
+  return s;
+}
+let S;
+try{const r=localStorage.getItem(KEY); S=r?sanitize(JSON.parse(r)):freshState();}catch(e){S=freshState();}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+function cfg(){return S.cfg[S.lift];}
+function weakness(){return weakOf(S,S.lift);}
+function weightStep(){return plateStep(S);}
+function liftsOf(wi,di){const w=weakness();return TPL[wi].days[di].lifts.map(l=>tunedItem(l,S.lift,w));}
+function weekFactors(){return autoRegulate(S.lift,weakness(),S.actuals).weekFactors;}
+function weightOf(wi,l,wf){return prescribedWeight(cfg(),S.lift,wi,l[1],l[0],(wf||weekFactors())[wi],weightStep());}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function fmt(w){const r=Math.round(w*100)/100; if(Number.isInteger(r))return String(r);
+  let s=r.toFixed(2); while(s.endsWith('0'))s=s.slice(0,-1); if(s.endsWith('.'))s=s.slice(0,-1); return s;}
+
+// 補正係数・最終記録週・履歴（表示用）を計算し直す。重量自体は毎回 actuals から計算する
+function rebuildTM(k,onlyIfChanged){
+  const c=S.cfg[k];
+  const t=autoRegulate(k,weakOf(S,k),S.actuals,new Date().toISOString());
+  if(onlyIfChanged&&c.tmFactor===t.final&&c.lastLog===t.lastLog)return false;
+  c.tmFactor=t.final; c.lastLog=t.lastLog;
+  S.adjustments=S.adjustments.filter(a=>a.lift!==k).concat(t.entries);
+  if(S.adjustments.length>200)S.adjustments=S.adjustments.slice(-200);
+  return true;
+}
+// 読み込んだデータ（iOS版の旧ロジックで保存された係数を含む）を現行ロジックで揃える
+function migrateTM(){let ch=false;LIFTS.forEach(k=>{if(rebuildTM(k,true))ch=true;});return ch;}
+if(migrateTM())save();
+
+/* 並行モードで実施する曜日を頻度から決める(テスト週は常に全日) */
+function activeDays(wk){if(wk.days.length<=1)return wk.days.map((d,di)=>({d,di}));
+  return wk.days.map((d,di)=>({d,di})).filter(x=>x.di<cfg().freq);}
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+
+/* ===== 判定・推定（iOS版 Derived.swift と同一） ===== */
+function feasibility(){
+  const c=cfg(),cur=c.cur,tgt=c.tgt;
+  if(tgt<=cur)return {level:'warn',text:'目標が現在値以下です。目標を現在値より上に設定してください。'};
+  const gain=tgt-cur,pct=gain/cur*100,jw=judgeWeight(c,weightStep()); let level,msg;
+  if(pct<=6){level='ok';msg='12週で土台を作り、W12の5回テストで目標に届くかを判定します。';}
+  else if(pct<=12){level='warn';msg='大きめの目標。1周で判定に届かなくても、推定1RMが伸びていれば構築期は成功です。';}
+  else{level='bad';msg='1周では届きにくい幅。まずは現在値+3〜6%を目標にしてください。';}
+  return {level,text:`+${fmt(gain)}kg（+${pct.toFixed(1)}%）／判定ライン ${fmt(jw)}kg×5回\n${msg}計画の重量は上げず、記録に応じて自動で上げます。`};
+}
+// 直近の実測（目標RPE7以上の本セット）から推定1RMを逆算。種目差は adj でコンペ換算に戻す
+function bestE1RM(wfIn){
+  const wf=wfIn||weekFactors(),w=weakness(),c=cfg(),m=LIFTMETA[S.lift]; let latest=null;
+  TPL.forEach((wk,wi)=>wk.days.forEach((d,di)=>d.lifts.forEach((l0,li)=>{
+    const l=tunedItem(l0,S.lift,w); if(l[5]!==1)return;
+    const tR=rpeValue(l[4]); if(isNaN(tR)||tR<LEARN_MIN_RPE)return;
+    const raw=S.actuals[`${S.lift}_${wi}_${di}_${li}`]; if(raw===undefined)return;
+    const sel=parseInt(raw,10), felt=FELT[sel]; if(felt===undefined&&sel!==FAIL)return;
+    const wt=prescribedWeight(c,S.lift,wi,l[1],l[0],wf[wi],weightStep());
+    const e=sel===FAIL?wt/failPct(l[2]):e1RM(wt,l[2],felt); if(e===null)return;
+    const adj=roleAdj(S.lift,l[0]); if(!(adj>0))return;
+    const pos=wi*1000+di*100+li;
+    if(!latest||pos>latest.pos){const nm=l[6]||m.names[l[0]]||l[0];
+      latest={pos,value:e/adj,from:`W${wi+1} ${nm} ${fmt(wt)}kg×${l[2]}${sel===FAIL?'（失敗）':''}`,wi,reps:l[2]};}
+  })));
+  if(!latest)return null;
+  const v=round125(latest.value);
+  return {e1rm:v,from:latest.from,gap:v-c.tgt,week:latest.wi,reps:latest.reps};
+}
+function arInfo(est){
+  const c=cfg(); if(c.tmFactor===1&&c.lastLog<0)return null;
+  const p=(c.tmFactor-1)*100, proj=round125(c.tgt*c.tmFactor);
+  const wk=c.lastLog>=0?`Week ${c.lastLog+1}`:'—';
+  const last=[...S.adjustments].reverse().find(a=>a.lift===S.lift);
+  const dir=last?(last.factorAfter>=last.factorBefore?'楽だった→強度UP':'重かった→強度DOWN'):'';
+  const basis=est?est.e1rm:proj, st=weightStep();
+  // 推奨試技は実際にバーに付ける重量なので刻みに合わせ、推定を超えないよう切り下げる
+  return {percent:p,projected:proj,weekLabel:wk,dir,
+    attempts:{o:floorStep(basis*0.907,st),s:floorStep(basis*0.955,st),t:floorStep(basis,st)}};
+}
+// 今日の日付が入った日 → なければ最初の未完了日（休養のみの日は完了扱い）
+function todayPick(){
+  const td=todayStr(); let hit=null,first=null;
+  TPL.forEach((wk,wi)=>activeDays(wk).forEach(({d,di})=>{
+    const work=d.lifts.map((l,li)=>({l,li})).filter(x=>x.l[0]!=='rest');
+    const allDone=work.every(x=>S.checks[`${S.lift}_${wi}_${di}_${x.li}`]);
+    if(S.dates[`${S.lift}_${wi}_${di}`]===td&&!hit)hit={wi,di,isToday:true};
+    if(!allDone&&!first)first={wi,di,isToday:false};
+  }));
+  return hit||first;
+}
+
+/* ===== Sheets ===== */
+function getExplain(role){if(role==='warmup')return WARMUP_EX;if(role==='rest')return REST_EX;return EXPLAIN[S.lift][role]||null;}
+function sheetShow(html){document.getElementById('sheetbody').innerHTML=html;
+ document.getElementById('overlay').classList.add('show');document.getElementById('sheet').classList.add('show');}
+function closeSheet(){document.getElementById('overlay').classList.remove('show');document.getElementById('sheet').classList.remove('show');}
+function openInfo(role){const e=getExplain(role);if(!e)return;
+ let h=`<h3>${e.t}</h3><div class="diff">${e.diff}</div>`;
+ h+=`<h4>やり方</h4><ol>${e.how.map(s=>`<li>${s}</li>`).join('')}</ol>`;
+ h+=`<h4>狙い</h4><div class="box aim">${e.aim}</div>`;
+ h+=`<h4>注意</h4><div class="box warn">${e.warn}</div>`;
+ if(role!=='base'){h+=`<h4 style="margin-top:18px">共通</h4><button class="idxbtn" onclick="openInfo('base')">基本フォーム & 安全<small>${LIFTMETA[S.lift].jp}の構え・セーフティの置き方</small></button>`;}
+ sheetShow(h);}
+function openIndex(){
+ const order=[['base','まずこれ。共通の構え・セーフティ'],['comp','毎回やる主種目'],['narrow','三頭と胸の量（Day1・Day3）'],
+  ['spoto','胸の少し上で止める（Day2）'],['feetup','脚を使わず上半身で押す（Day2）'],['pin','胸で止めてから押す（Day3）'],
+  ['judge','W12の判定'],['warmup','テスト前の準備']];
+ let h=`<h3>種目の説明 ｜ ${LIFTMETA[S.lift].jp}</h3><div class="diff">見たい種目をタップ。各週の種目名の「ⓘやり方」からも開けます。</div>`;
+ h+=order.map(([k,d])=>{const e=getExplain(k);return e?`<button class="idxbtn" onclick="openInfo('${k}')">${e.t}<small>${d}</small></button>`:'';}).join('');
+ sheetShow(h);}
+
+/* ===== Render ===== */
+const app=document.getElementById('app');
+const FEEL=[['','— 何回残せたか記録 —'],['1','あと5回以上いけた（RPE5）'],['2','あと3〜4回いけた（RPE6.5）'],
+  ['3','あと2回いけた（RPE8）'],['4','あと1回いけた（RPE9）'],['5','もう1回も上がらない（RPE10）'],['6','挙がらなかった（途中で失敗）']];
+// 判定は自動補正と同じ feelDirection（±0.5RPE）を使い、表示と実際の補正を一致させる
+function recoHtml(sel,rpe,role){
+  const feel=parseInt(sel,10); if(isNaN(feel))return '';
+  if(role==='judge')return feel===FAIL?`<div class="reco down">判定は次回へ → 構築期をもう1周（上の案内を参照）</div>`
+    :`<div class="reco ok">✅ 判定合格！ 次は4週間のピーキングで目標へ</div>`;
+  const tR=rpeValue(rpe), dir=feelDirection(feel,tR); if(dir===null)return '';
+  if(feel===FAIL)return tR>=LEARN_MIN_RPE?`<div class="reco down">✗ 挙がらなかった → 次の週から重量を下げます</div>`
+    :`<div class="reco down">✗ 挙がらなかった：疲労が残っているサイン（軽い週は自動補正の対象外）</div>`;
+  const heavy=(FELT[feel]-tR>1.5)?'重すぎ':'やや重い';
+  if(dir===0)return `<div class="reco ok">✓ 狙い通り（RPE${fmt(tR)}）→ 現状維持でOK</div>`;
+  if(tR>=LEARN_MIN_RPE)return dir>0?`<div class="reco up">▲ 軽め → 次の週から重量を上げます</div>`
+    :`<div class="reco down">▼ ${heavy} → 次の週から重量を下げます・無理は禁物</div>`;
+  return dir>0?`<div class="reco up">▲ 軽め（軽い週は自動補正の対象外）</div>`
+    :`<div class="reco down">▼ ${heavy}：疲労が残っているサイン（軽い週は自動補正の対象外）</div>`;
+}
+function render(){
+  const m=LIFTMETA[S.lift],c=cfg(),wf=weekFactors(),td=todayStr();
+  document.getElementById('liftname').textContent=m.short;
+  document.getElementById('dispcur').textContent=fmt(c.cur);
+  document.getElementById('disptgt').textContent=fmt(c.tgt)+' KG';
+  document.getElementById('setuplbl').textContent=m.jp+'｜構築期12週の設定';
+  document.getElementById('curin').value=fmt(c.cur);
+  document.getElementById('tgtin').value=fmt(c.tgt);
+  document.getElementById('mode-focus').classList.toggle('on',S.mode==='focus');
+  document.getElementById('mode-concurrent').classList.toggle('on',S.mode==='concurrent');
+  renderTabs(); renderFreq(); renderStep(); renderWeak(); renderFeasib(); renderEstAR(wf); renderSched(); renderToday(wf);
+
+  app.innerHTML='';
+  TPL.forEach((wk,wi)=>{
+    const days=activeDays(wk);
+    const ids=[]; days.forEach(({d,di})=>d.lifts.forEach((l,li)=>{if(l[0]!=='rest')ids.push(`${S.lift}_${wi}_${di}_${li}`);}));
+    const done=ids.filter(id=>S.checks[id]).length, tot=ids.length, all=done===tot&&tot>0;
+    const card=document.createElement('div');
+    card.className='wk'+(S.open===wi?' open':'')+(all?' alldone':'');
+    card.style.setProperty('--phase',C[wk.color]);
+    let body=`<div class="intro">${wk.intro}</div>`;
+    days.forEach(({d,di})=>{
+      const dkey=`${S.lift}_${wi}_${di}`, dv=S.dates[dkey]||'';
+      body+=`<div class="day"><div class="dayhead"><span class="dayname">${d.n}</span><div class="datewrap">`+
+        `<input class="dateinp" type="date" value="${esc(dv)}" onchange="setDate('${dkey}',this.value)">`+
+        `<button class="todaybtn" onclick="setDate('${dkey}',todayStr())"${dv===td?' disabled':''}>今日</button></div></div>`;
+      liftsOf(wi,di).forEach((l,li)=>{
+        const id=`${S.lift}_${wi}_${di}_${li}`, ck=!!S.checks[id];
+        const [role,pct,reps,sets,rpe,kind,labOv]=l;
+        const name=labOv||m.names[role]||role;
+        const w=kind===0?0:weightOf(wi,l,wf);
+        let nums='';
+        if(kind===3)nums=`<div class="exnums warm">${fmt(w)}<span class="lt">kg ×${reps}</span></div>`;
+        else if(kind===2)nums=`<div class="exnums speed">${fmt(w)}<span class="lt">kg × ${reps}回 × ${sets}set</span></div>`;
+        else if(kind===1)nums=`<div class="exnums">${fmt(w)}<span class="lt">kg × ${reps}回 × ${sets}set</span></div>`;
+        let rpebadge='';
+        if(kind===1&&rpe)rpebadge=`<span class="rpe">${rpe}</span>`;
+        else if(kind===2)rpebadge=`<span class="rpe">速度${Math.round(pct*100)}%</span>`;
+        let actual='';
+        if(kind===1){
+          const sel=S.actuals[id]||'';
+          const opts=FEEL.map(([v,t])=>`<option value="${v}"${v===sel?' selected':''}>${t}</option>`).join('');
+          actual=`<div class="actual"><select onchange="setAct('${id}',this.value)">${opts}</select>${recoHtml(sel,rpe,role)}</div>`;
+        }
+        const nameHtml=role!=='rest'?`<div class="exname tappable" onclick="openInfo('${role}')">${name}<span class="info">ⓘやり方</span></div>`:`<div class="exname">${name}</div>`;
+        body+=`<div class="ex${ck?' done':''}${kind===0?' rest':''}">`+
+          (kind===0?`<div class="chk" style="visibility:hidden"></div>`:`<div class="chk" onclick="toggle('${id}')"><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></div>`)+
+          `<div class="exmain">${nameHtml}${nums}${actual}</div>${rpebadge}</div>`;
+      });
+      body+=`<div class="memo">${m.acc[d.dt]||''}</div></div>`;
+    });
+    card.innerHTML=`<div class="wkhead" onclick="toggleWk(${wi})">`+
+      `<div class="ttl"><div class="lab">${wk.lab}</div><div class="phase">${wk.ph}</div></div>`+
+      `<span class="wkprog${all?' done':''}">${done}/${tot}</span><span class="chev">▶</span></div>`+
+      `<div class="wkbody">${body}</div>`;
+    app.appendChild(card);
+  });
+  updateBar();
+}
+function renderTabs(){
+  document.getElementById('tabs').innerHTML=LIFTS.map(k=>`<button class="tab${S.lift===k?' on':''}" onclick="switchLift('${k}')">${LIFTMETA[k].short}</button>`).join('');
+}
+function renderFreq(){
+  const c=cfg();
+  document.getElementById('freqseg').innerHTML=[1,2,3].map(n=>`<button class="${c.freq===n?'on':''}" onclick="setFreq(${n})">${n}</button>`).join('')+`<span style="margin-left:6px">回/週</span>`;
+}
+function renderStep(){
+  const st=weightStep();
+  document.getElementById('stepseg').innerHTML=PLATE_STEPS.map(v=>`<button class="${st===v?'on':''}" onclick="setStep(${v})">${v}</button>`).join('')+`<span style="margin-left:6px">kg</span>`;
+}
+function renderWeak(){
+  const m=LIFTMETA[S.lift],w=weakness(),map=(WEAK_REMAP[S.lift]||{})[w]||{},keys=Object.keys(map).sort();
+  document.getElementById('weaklbl').textContent=`弱点（${m.jp}で潰れる位置）`;
+  document.getElementById('weaksel').innerHTML=WEAKS.map(k=>`<option value="${k}"${k===w?' selected':''}>${WEAK_JP[k]}</option>`).join('');
+  document.getElementById('weakfx').textContent=keys.length
+    ?'差し替え: '+keys.map(k=>`${m.names[k]||k} → ${m.names[map[k]]||map[k]}`).join(' / ')
+    :'補助種目は標準配分。どこで潰れるか分かったら変更してください。';
+}
+function renderFeasib(){
+  const fs=feasibility(),el=document.getElementById('feasib');
+  el.className='feasib '+fs.level; el.innerHTML=esc(fs.text).replace(/\n/g,'<br>');
+}
+function judgeId(){let id=null;TPL.forEach((wk,wi)=>wk.days.forEach((d,di)=>d.lifts.forEach((l,li)=>{if(l[0]==='judge')id=`${S.lift}_${wi}_${di}_${li}`;})));return id;}
+function renderEstAR(wf){
+  const c=cfg(),st=weightStep(),jw=judgeWeight(c,st),est=bestE1RM(wf),ar=arInfo(est);
+  const jr=S.actuals[judgeId()];
+  let h;
+  if(jr!==undefined){
+    h=+jr===FAIL
+      ?`<div class="estbanner bad"><b>判定：今回は見送り（${fmt(jw)}kg×5回）</b><br>構築期をもう1周します。「現在の最大」を推定1RM${est?`（${fmt(est.e1rm)}kg）`:''}に更新し、リセットしてW1から再開してください。</div>`
+      :`<div class="estbanner ok"><b>✅ 判定合格（${fmt(jw)}kg×5回）</b><br>目標${fmt(c.tgt)}kgに届く土台ができました。次は4週間のピーキングへ。</div>`;
+  }else if(est){
+    const e5=roundStep(est.e1rm*rpePct(5,10),st), ok=e5>=jw, early=est.week<2;
+    h=`<div class="estbanner ${ok?'ok':'early'}"><b>🎯 推定1RM ≈ ${fmt(est.e1rm)}kg ／ 推定5回 ≈ ${fmt(e5)}kg${early?'（参考）':''}</b><br>`+
+      `<span class="sub">根拠: ${esc(est.from)}</span><br>`+
+      (ok?`判定ライン（${fmt(jw)}kg×5回）に届く水準です。`:`判定ライン ${fmt(jw)}kg×5回まで あと ${fmt(jw-e5)}kg。`)+`</div>`;
+  }else{
+    h=`<div class="estbanner early"><b>判定ライン：W12で ${fmt(jw)}kg×5回</b><br><span class="sub">記録をつけると、推定1RMと推定5回の重さがここに出ます。</span></div>`;
+  }
+  document.getElementById('estbanner').innerHTML=h;
+  const el=document.getElementById('arbanner');
+  if(!ar){el.innerHTML='';return;}
+  const sign=ar.percent>0?'+':'';
+  el.innerHTML=`<div class="arbanner"><div>📈 実測を反映中　以降の週 <b>${sign}${ar.percent.toFixed(1)}%</b><br>`+
+    `<span style="opacity:.8">最終反映 ${ar.weekLabel}${ar.dir?'（'+ar.dir+'）':''}</span></div>`+
+    `<button onclick="resetAR()">解除</button></div>`;
+}
+function renderSched(){
+  const el=document.getElementById('sched');
+  if(S.mode!=='concurrent'){el.style.display='none';return;}
+  el.style.display='block';
+  const order=['squat','bench','deadlift'];
+  const colJ={squat:'var(--del)',bench:'var(--accent)',deadlift:'var(--acc)'};
+  let n=0; const buckets={}; order.forEach(k=>{buckets[k]=S.cfg[k].freq;n+=S.cfg[k].freq;});
+  const rr=[]; while(rr.length<n){order.forEach(k=>{if(buckets[k]>0){rr.push(k);buckets[k]--;}});}
+  const days=['月','火','水','木','金','土','日'];
+  const plan=days.map(()=>[]);
+  rr.forEach((k,i)=>{plan[Math.round(i*7/Math.max(n,1))%7].push(k);});
+  document.getElementById('schedgrid').innerHTML=days.map((dn,i)=>{
+    const cells=plan[i].map(k=>`<span class="pill" style="background:${colJ[k]}">${LIFTMETA[k].short}</span>`).join('');
+    return `<div class="d"><div class="dn">${dn}</div>${cells||'<div class="rest">休</div>'}</div>`;
+  }).join('');
+  const w=document.getElementById('schedwarn');
+  let cls,msg;
+  if(n<=4){cls='ok';msg=`週${n}セッション。回復に余裕があり継続しやすい配分です。`;}
+  else if(n<=6){cls='warn';msg=`週${n}セッション。標準〜やや多め。睡眠・栄養を確保し、腰の疲労が抜けなければ頻度を下げて。`;}
+  else{cls='bad';msg=`週${n}セッションは多すぎる傾向。特にデッドの頻度を1回に下げ、スクワットと連日にしないことを推奨します。`;}
+  w.className='schedwarn '+cls; w.textContent=msg;
+}
+function renderToday(wf){
+  const el=document.getElementById('today'), pick=todayPick();
+  if(!pick){el.style.display='none';return;}
+  el.style.display='block';
+  const {wi,di}=pick, wk=TPL[wi], d=wk.days[di], m=LIFTMETA[S.lift];
+  const items=liftsOf(wi,di).map((l,li)=>{
+    if(l[0]==='rest')return `<div class="titem"><span class="nm">${m.names.rest}</span></div>`;
+    const ck=!!S.checks[`${S.lift}_${wi}_${di}_${li}`];
+    const nm=l[6]||m.names[l[0]]||l[0], w=weightOf(wi,l,wf);
+    const sub=l[5]===3?`${fmt(w)}kg ×${l[2]}`:`${fmt(w)}kg × ${l[2]}×${l[3]}`;
+    return `<div class="titem${ck?' dn':''}"><span class="nm">${nm}</span><span class="wt">${sub}</span></div>`;
+  }).join('');
+  el.onclick=()=>{S.open=wi;save();render();const e2=app.children[wi];if(e2)setTimeout(()=>e2.scrollIntoView({behavior:'smooth',block:'start'}),60);};
+  el.innerHTML=`<div class="thead"><span class="tt">${pick.isToday?'今日のメニュー':'次のトレーニング'}</span><span class="tgo">開く ▸</span></div>`+
+    `<div class="tsub">${m.short} ｜ ${d.n}</div><div class="tph">${wk.lab}</div>${items}`;
+}
+function updateBar(){
+  let done=0,tot=0;
+  TPL.forEach((wk,wi)=>activeDays(wk).forEach(({d,di})=>d.lifts.forEach((l,li)=>{if(l[0]==='rest')return;tot++; if(S.checks[`${S.lift}_${wi}_${di}_${li}`])done++;})));
+  const p=tot?Math.round(done/tot*100):0;
+  const rf=document.getElementById('ringfill'); if(rf)rf.style.strokeDashoffset=(131.9*(1-p/100)).toFixed(1);
+  document.getElementById('pctlabel').textContent=p+'%';
+  document.getElementById('countlabel').textContent=done+'/'+tot;
+}
+function flash(){const t=document.getElementById('savetag'); t.textContent='✓ 保存しました'; t.style.color='var(--ok)';
+  clearTimeout(window._ft); window._ft=setTimeout(()=>{t.textContent='✓ 自動保存';t.style.color='';},1200);}
+
+/* ===== Actions ===== */
+function switchLift(k){if(S.lift===k)return; S.lift=k; S.open=0; save(); render(); window.scrollTo({top:0,behavior:'smooth'});}
+function setMode(m){S.mode=m; save(); render();}
+function setFreq(n){cfg().freq=n; save(); flash(); render();}
+function setStep(v){if(!PLATE_STEPS.includes(v))return; S.step=v; save(); flash(); render();}
+function setWeak(v){const c=cfg(); if(v==='balanced'||!WEAKS.includes(v))delete c.weak; else c.weak=v; save(); flash(); render();}
+function resetAR(){
+  if(!confirm(LIFTMETA[S.lift].jp+'の実測の記録と自動調整を解除します。よろしいですか？\n※チェック・日付・目標設定は残ります'))return;
+  const c=cfg(); c.tmFactor=1; c.lastLog=-1; const pre=S.lift+'_';
+  Object.keys(S.actuals).forEach(id=>{if(id.indexOf(pre)===0)delete S.actuals[id];});
+  S.adjustments=S.adjustments.filter(a=>a.lift!==S.lift);
+  save(); render(); toast('実測の記録と自動調整を解除しました');}
+function setCfg(field,v){const n=parseFloat(v);
+  if(isNaN(n)){toast('数値を入力してください');render();return;}
+  if(n<MINW||n>MAXW){toast(`${MINW}〜${MAXW}kg の範囲で入力してください`);render();return;}
+  cfg()[field]=round125(n);
+  save(); flash(); render();}
+function toggle(id){if(S.checks[id])delete S.checks[id]; else S.checks[id]=true; save(); flash(); render();}
+function setDate(k,v){if(v&&DATE_RE.test(v))S.dates[k]=v; else delete S.dates[k]; save(); flash(); render();}
+function setAct(id,v){if(v)S.actuals[id]=v; else delete S.actuals[id];
+  rebuildTM(S.lift,false); save(); flash(); render();}
+function toggleWk(wi){S.open=(S.open===wi?-1:wi); save(); render();
+  if(S.open===wi){const el=app.children[wi]; setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),60);}}
+function jumpNext(){
+  for(let wi=0;wi<TPL.length;wi++){let inc=false;
+    activeDays(TPL[wi]).forEach(({d,di})=>d.lifts.forEach((l,li)=>{if(l[0]==='rest')return;if(!S.checks[`${S.lift}_${wi}_${di}_${li}`])inc=true;}));
+    if(inc){S.open=wi;save();render();const el=app.children[wi];setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),60);return;}}
+  toast(LIFTMETA[S.lift].jp+'の全メニュー完了！お疲れさまでした');
+}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1900);}
+async function exportData(){
+  const data=JSON.stringify(S,null,2);
+  const fname='big3_backup_'+todayStr()+'.json';
+  try{
+    const file=new File([data],fname,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:'BIG3 FORGE バックアップ'});
+      toast('共有先に保存しました'); return;
+    }
+  }catch(e){ if(e&&e.name==='AbortError')return; }
+  try{
+    const blob=new Blob([data],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;
+    document.body.appendChild(a);a.click();a.remove();toast('ファイルに書き出しました');
+  }catch(e){toast('書き出しに失敗しました');}
+}
+
+/* ===== 復元（iOS版のバックアップ／Web版のバックアップ） ===== */
+let pendingRestore=null;
+function openRestore(){
+  pendingRestore=null;
+  sheetShow(`<h3>バックアップを読み込む</h3>`+
+    `<div class="diff">このページで書き出したバックアップを貼り付けるか、ファイルを選んでください（ピーキング版・iOS版のバックアップはプログラムが違うため読み込めません）。</div>`+
+    `<textarea id="restoretxt" class="restoretxt" placeholder='{"version":2,"cfg":{...}}' autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>`+
+    `<div class="rrow"><button class="tbtn" onclick="document.getElementById('file').click()">ファイルを選ぶ</button>`+
+    `<button class="tbtn go" onclick="previewRestore()">内容を確認</button></div><div id="restoreprev"></div>`);
+}
+function importFile(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
+  r.onload=e=>{const ta=document.getElementById('restoretxt');if(!ta)openRestore();
+    document.getElementById('restoretxt').value=String(e.target.result||'');previewRestore();};
+  r.onerror=()=>toast('ファイルを読み込めませんでした');
+  r.readAsText(f);inp.value='';}
+function previewRestore(){
+  const out=document.getElementById('restoreprev'); pendingRestore=null;
+  const txt=(document.getElementById('restoretxt').value||'').trim();
+  if(!txt){out.innerHTML=`<div class="box warn">貼り付けるか、ファイルを選んでください。</div>`;return;}
+  let raw; try{raw=JSON.parse(txt);}catch(e){out.innerHTML=`<div class="box warn">読み込めません。JSONの一部が欠けている可能性があります（全文をコピーしてください）。</div>`;return;}
+  if(!isObj(raw)||!isObj(raw.cfg)){out.innerHTML=`<div class="box warn">BIG3 FORGEのバックアップではないようです。</div>`;return;}
+  if(raw.program!=='build1'){out.innerHTML=`<div class="box warn">構築期ページのバックアップではありません（ピーキング版・iOS版の記録は週の構成が違うため読み込めません）。</div>`;return;}
+  const st=sanitize(raw);
+  const rows=LIFTS.map(k=>{
+    const pre=k+'_', cnt=o=>Object.keys(o).filter(id=>id.indexOf(pre)===0).length;
+    let lastW=-1; Object.keys(st.checks).forEach(id=>{if(id.indexOf(pre)===0)lastW=Math.max(lastW,+id.split('_')[1]);});
+    const c=st.cfg[k];
+    return `<tr><td>${LIFTMETA[k].short}</td><td>${fmt(c.cur)}→${fmt(c.tgt)}</td><td>${lastW>=0?'W'+(lastW+1):'—'}</td><td>${cnt(st.checks)}</td><td>${cnt(st.actuals)}</td></tr>`;
+  }).join('');
+  pendingRestore=st;
+  out.innerHTML=`<h4>読み込む内容</h4><table class="rtable"><tr><th>種目</th><th>現在→目標</th><th>最終チェック</th><th>チェック</th><th>実測</th></tr>${rows}</table>`+
+    `<div class="diff">このブラウザに保存されている記録は上書きされます。補正係数は読み込み後に現行の計算で計算し直します。</div>`+
+    `<button class="tbtn go wide" onclick="applyRestore()">この内容で上書きする</button>`;
+}
+function applyRestore(){
+  if(!pendingRestore)return;
+  S=pendingRestore; pendingRestore=null;
+  LIFTS.forEach(k=>rebuildTM(k,false));
+  const nx=todayPick(); if(nx)S.open=nx.wi;
+  save(); closeSheet(); render(); toast('読み込みました');
+  const el=app.children[S.open]; if(el)setTimeout(()=>el.scrollIntoView({behavior:'smooth',block:'start'}),120);
+}
+function resetAll(){if(confirm('現在の種目('+LIFTMETA[S.lift].jp+')の日付・チェック・実測・自動調整を消去します。よろしいですか？\n※目標設定と他種目は残ります')){
+  const pre=S.lift+'_';
+  ['checks','dates','actuals'].forEach(k=>{Object.keys(S[k]).forEach(id=>{if(id.indexOf(pre)===0)delete S[k][id];});});
+  S.adjustments=S.adjustments.filter(a=>a.lift!==S.lift);
+  cfg().tmFactor=1; cfg().lastLog=-1;
+  save();render();toast('リセットしました');}}
+render();
+</script>
+</body>
+</html>
